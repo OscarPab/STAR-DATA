@@ -1,5 +1,5 @@
 import React from 'react';
-import { Database, Zap, Shield, Cpu, Star, Users, BookOpen, Search, BarChart3 } from 'lucide-react';
+import { Database, Zap, Shield, Cpu, Star, Users, BookOpen, Search, BarChart3, Heart, Globe, Award, Book } from 'lucide-react';
 import './AboutDatabase.css';
 
 const AboutDatabase: React.FC = () => {
@@ -33,6 +33,48 @@ const AboutDatabase: React.FC = () => {
     { name: 'Rigel', type: 'B8Ia', temperature: '12,100 K', features: 'Supergigante azul' },
     { name: 'Arcturus', type: 'K1.5III', temperature: '4,286 K', features: 'Gigante naranja' },
     { name: 'Procyon', type: 'F5IV-V', temperature: '6,530 K', features: 'Subgigante binaria' }
+  ];
+
+  const dataSources = [
+    {
+      name: 'SIMBAD Astronomical Database',
+      description: 'Base de datos astronómica del Centro de Datos Astronómicos de Estrasburgo',
+      url: 'http://simbad.u-strasbg.fr'
+    },
+    {
+      name: 'NASA Exoplanet Archive',
+      description: 'Archivo de exoplanetas de la NASA en Caltech',
+      url: 'https://exoplanetarchive.ipac.caltech.edu'
+    },
+    {
+      name: 'Hipparcos Catalogue',
+      description: 'Catálogo de satélite astrométrico de la Agencia Espacial Europea',
+      url: 'https://www.cosmos.esa.int/web/hipparcos'
+    },
+    {
+      name: 'GAIA Data Release',
+      description: 'Misión astrométrica de la Agencia Espacial Europea',
+      url: 'https://www.cosmos.esa.int/web/gaia'
+    }
+  ];
+
+  const acknowledgments = [
+    {
+      name: 'Comunidad Astronómica',
+      description: 'Astrónomos profesionales y aficionados que comparten datos'
+    },
+    {
+      name: 'Agencias Espaciales',
+      description: 'NASA, ESA y otras agencias por sus misiones científicas'
+    },
+    {
+      name: 'Investigadores',
+      description: 'Científicos cuyas publicaciones hacen posible esta base de datos'
+    },
+    {
+      name: 'Educadores',
+      description: 'Profesores que inspiran a nuevas generaciones de científicos'
+    }
   ];
 
   return (
@@ -83,6 +125,64 @@ const AboutDatabase: React.FC = () => {
                     <span className="label">Característica:</span>
                     <span className="value">{star.features}</span>
                   </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Nueva Sección: Fuentes de Datos */}
+        <div className="data-sources">
+          <h3>
+            <Book size={24} />
+            Fuentes Científicas
+          </h3>
+          <p className="sources-description">
+            Los datos presentados provienen de investigaciones astronómicas verificadas 
+            y catálogos científicos públicos.
+          </p>
+          <div className="sources-grid">
+            {dataSources.map((source, index) => (
+              <div key={index} className="source-card">
+                <div className="source-icon">
+                  <Globe size={20} />
+                </div>
+                <div className="source-content">
+                  <h4>{source.name}</h4>
+                  <p>{source.description}</p>
+                  <a 
+                    href={source.url} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="source-link"
+                  >
+                    Visitar fuente
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Nueva Sección: Agradecimientos */}
+        <div className="acknowledgments">
+          <h3>
+            <Heart size={24} />
+            Agradecimientos
+          </h3>
+          <p className="ack-description">
+            Este proyecto educativo es posible gracias a la dedicación de muchas personas 
+            e instituciones que hacen la ciencia accesible para todos.
+          </p>
+          <div className="ack-grid">
+            {acknowledgments.map((ack, index) => (
+              <div key={index} className="ack-card">
+                <div className="ack-icon">
+                  <Award size={20} />
+                </div>
+                <div className="ack-content">
+                  <h4>{ack.name}</h4>
+                  <p>{ack.description}</p>
                 </div>
               </div>
             ))}
