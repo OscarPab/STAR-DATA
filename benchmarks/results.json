@@ -1,0 +1,176 @@
+{
+  "generatedAt": "2026-11-30T08:07:02.931Z",
+  "nodeVersion": "v22.14.0",
+  "solarTeffK": 5772,
+  "blackbodyBench": [
+    {
+      "snr": "noiseless",
+      "meanRelErrPct": 0,
+      "maxRelErrPct": 0,
+      "meanR2": 1
+    },
+    {
+      "snr": "100",
+      "meanRelErrPct": 0.278,
+      "maxRelErrPct": 1.172,
+      "meanR2": 0.9951
+    },
+    {
+      "snr": "50",
+      "meanRelErrPct": 0.554,
+      "maxRelErrPct": 2.318,
+      "meanR2": 0.9813
+    },
+    {
+      "snr": "20",
+      "meanRelErrPct": 1.37,
+      "maxRelErrPct": 5.606,
+      "meanR2": 0.9034
+    }
+  ],
+  "dopplerBench": [
+    {
+      "trueRV": -200,
+      "measuredRV": -203.51,
+      "errKmS": 2.17,
+      "residualKmS": -3.51,
+      "linesUsed": 10,
+      "linesRejected": 4
+    },
+    {
+      "trueRV": -110.5,
+      "measuredRV": -107.05,
+      "errKmS": 1.96,
+      "residualKmS": 3.45,
+      "linesUsed": 10,
+      "linesRejected": 4
+    },
+    {
+      "trueRV": -50,
+      "measuredRV": -50.22,
+      "errKmS": 3.93,
+      "residualKmS": -0.22,
+      "linesUsed": 11,
+      "linesRejected": 3
+    },
+    {
+      "trueRV": 0,
+      "measuredRV": 2.94,
+      "errKmS": 2.65,
+      "residualKmS": 2.94,
+      "linesUsed": 12,
+      "linesRejected": 2
+    },
+    {
+      "trueRV": 54.3,
+      "measuredRV": 57.52,
+      "errKmS": 2.54,
+      "residualKmS": 3.22,
+      "linesUsed": 12,
+      "linesRejected": 2
+    },
+    {
+      "trueRV": 150,
+      "measuredRV": 151.67,
+      "errKmS": 4.91,
+      "residualKmS": 1.67,
+      "linesUsed": 13,
+      "linesRejected": 1
+    },
+    {
+      "trueRV": 250,
+      "measuredRV": 253.08,
+      "errKmS": 3.11,
+      "residualKmS": 3.08,
+      "linesUsed": 12,
+      "linesRejected": 2
+    }
+  ],
+  "starValidation": [
+    {
+      "name": "Sol",
+      "spectralType": "G2V",
+      "teffK": 5772,
+      "pubDistanceLy": 0.0000158,
+      "calcDistanceLy": 0,
+      "pubRadiusSolar": 1,
+      "calcRadiusSolar": 0.994,
+      "pubLogG": 4.438,
+      "calcLogG": 4.44
+    },
+    {
+      "name": "Sirius A",
+      "spectralType": "A1V",
+      "teffK": 9940,
+      "pubDistanceLy": 8.6,
+      "calcDistanceLy": 8.601,
+      "pubRadiusSolar": 1.711,
+      "calcRadiusSolar": 1.723,
+      "pubLogG": 4.28,
+      "calcLogG": 4.29
+    },
+    {
+      "name": "Vega",
+      "spectralType": "A0Va",
+      "teffK": 9602,
+      "pubDistanceLy": 25.04,
+      "calcDistanceLy": 25.045,
+      "pubRadiusSolar": 2.362,
+      "calcRadiusSolar": 2.624,
+      "pubLogG": 3.95,
+      "calcLogG": 4.02
+    },
+    {
+      "name": "Rigil Kentaurus A",
+      "spectralType": "G2V",
+      "teffK": 5790,
+      "pubDistanceLy": 4.365,
+      "calcDistanceLy": 4.365,
+      "pubRadiusSolar": 1.2175,
+      "calcRadiusSolar": 1.229,
+      "pubLogG": 4.3,
+      "calcLogG": 4.3
+    },
+    {
+      "name": "Procyon A",
+      "spectralType": "F5IV-V",
+      "teffK": 6554,
+      "pubDistanceLy": 11.46,
+      "calcDistanceLy": 11.462,
+      "pubRadiusSolar": 2.048,
+      "calcRadiusSolar": 2.058,
+      "pubLogG": 3.99,
+      "calcLogG": 3.99
+    },
+    {
+      "name": "Arcturus",
+      "spectralType": "K1.5III",
+      "teffK": 4286,
+      "pubDistanceLy": 36.7,
+      "calcDistanceLy": 36.717,
+      "pubRadiusSolar": 25.4,
+      "calcRadiusSolar": 26.543,
+      "pubLogG": 1.66,
+      "calcLogG": 1.66
+    },
+    {
+      "name": "Proxima Centauri",
+      "spectralType": "M5.5Ve",
+      "teffK": 3042,
+      "pubDistanceLy": 4.2465,
+      "calcDistanceLy": 4.246,
+      "pubRadiusSolar": 0.1542,
+      "calcRadiusSolar": 0.214,
+      "pubLogG": 5.15,
+      "calcLogG": 5.15
+    }
+  ],
+  "timingsMs": {
+    "synthesize_1200px_R1800": 1.883,
+    "normalizeContinuum_1200px": 0.349,
+    "fitBlackbody_1200px": 64.326,
+    "measureAllLines_1200px": 0.204,
+    "parseFits1D_4096px": 0.542,
+    "parseFits1D_16384px": 2.625
+  }
+}
