@@ -1,0 +1,50 @@
+\section{Physical Models and Numerical Implementation}
+\label{sec:methods}
+
+\subsection{Constants and Unit Conventions}
+Numerical constants in \texttt{src/physics/constants.ts} follow exact SI~2019 / CODATA~2018 values ($h = 6.62607015\times10^{-34}\,\mathrm{J\,s}$, $c = 299{,}792{,}458\,\mathrm{m\,s^{-1}}$, $k_B = 1.380649\times10^{-23}\,\mathrm{J\,K^{-1}}$) and IAU~2015 Resolution~B3 nominal solar quantities \citep{Prsa2016}: $T_{\mathrm{eff},\odot} = 5772\,\mathrm{K}$, $R_\odot = 6.957\times10^8\,\mathrm{m}$, $L_\odot = 3.828\times10^{26}\,\mathrm{W}$, $M_{\mathrm{bol},\odot} = 4.74$, and $1\,\mathrm{pc} = 3.261563777\,\mathrm{ly}$. All internal wavelengths are standardized to nanometers (nm).
+
+\subsection{Pseudo-Continuum Estimation and Planck Fitting}
+Optical stellar spectra contain deep absorption troughs (e.g., Balmer lines or TiO bands) that pull an unweighted blackbody fit toward lower temperatures if fitted directly. Before continuum fitting, \texttt{normalizeContinuum} divides the spectrum into 16 wavelength bins, extracts the 88th-percentile flux in each bin as an upper-envelope anchor, and linearly interpolates those anchors to produce a smooth pseudo-continuum $F_c(\lambda)$.
+
+Planck spectral radiance per nanometer is evaluated as
+\begin{equation}
+  B_\lambda(\lambda, T) = \frac{2hc^2}{\lambda^5} \frac{1}{\exp\!\left(\frac{hc}{\lambda k_B T}\right) - 1} \times 10^{-9}\;\;[\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}],
+\end{equation}
+using \texttt{Math.expm1} to avoid catastrophic cancellation in the Rayleigh--Jeans limit and returning zero when $hc/(\lambda k_B T) > 700$ to prevent IEEE~754 overflow.
+
+Fitting a scaled blackbody $\alpha B_\lambda(\lambda_i, T)$ to observed fluxes $f_i$ with inverse-variance weights $w_i = \sigma_i^{-2}$ separates cleanly because $\alpha$ enters linearly. For any candidate temperature $T$, the exact least-squares scale factor is
+\begin{equation}
+  \alpha^*(T) = \frac{\sum_{i=1}^{N} w_i f_i B_\lambda(\lambda_i, T)}{\sum_{i=1}^{N} w_i B_\lambda(\lambda_i, T)^2},
+  \label{eq:scale_proj}
+\end{equation}
+which collapses the two-parameter problem into a 1D objective $\chi^2(T) = \sum_i w_i [f_i - \alpha^*(T)B_\lambda(\lambda_i, T)]^2$. \texttt{fitBlackbodyTemperature} first evaluates an 80-point logarithmic grid over $T \in [2{,}000, 50{,}000]\,\mathrm{K}$ to bracket the global minimum without sensitivity to initial guesses, then narrows the bracket to $<0.1\,\mathrm{K}$ via golden-section search. The formal uncertainty is obtained from the finite-difference curvature of $\chi^2(T)$ around the minimum, inflated when $\chi^2_{\mathrm{red}} > 1$:
+\begin{equation}
+  \sigma_{T_{\mathrm{eff}}} = \sqrt{\frac{2}{\partial^2 \chi^2 / \partial T^2}}\,\sqrt{\max(1, \chi^2_{\mathrm{red}})}.
+\end{equation}
+Wien's peak $\lambda_{\max} = b / T_{\mathrm{eff}}$ ($b = 2.897771955\times10^6\,\mathrm{nm\,K}$) and Ballesteros's \citep{Ballesteros2012} $(B-V)$ photometric temperature estimator are computed alongside the fit.
+
+\subsection{NIST Line List, Parabolic Centroiding, and MAD Doppler Filtering}
+\texttt{src/physics/atomicLines.ts} curates 26 optical transitions from the NIST Atomic Spectra Database \citep{Kramida2023} (Balmer $\mathrm{H}\alpha\text{--}\mathrm{H}\delta$, He\,I/II, Ca\,II\,H\&K, Ca\,I~422.7, Na\,I\,D$_1$/D$_2$, Mg\,I\,$b$, Mg\,II~448.1, Fe\,I, Si\,II~634.7/637.1, and the CH G-band) plus four optical TiO molecular bandheads ($\alpha, \gamma', \gamma$) characteristic of M-type photospheres \citep{Gray2009}. Each line stores a valid photospheric temperature interval $[T_{\min}, T_{\max}]$ and a log-temperature Gaussian excitation envelope; this prevents unphysical line assignments such as optical He\,I in cool $3{,}500\,\mathrm{K}$ supergiants.
+
+To synthesize reference spectra (\texttt{synthesizeStellarSpectrum}), each active line adds an optical depth contribution modeled with a pseudo-Voigt profile (linear mix of Gaussian and Lorentzian wings) shifted by $(1 + v_r/c)$ and scaled by $[\mathrm{Fe/H}]$, yielding $F(\lambda) = B_\lambda(\lambda, T_{\mathrm{eff}})\exp(-\tau(\lambda))$.
+
+During analysis, \texttt{measureSpectralLine} estimates the local continuum from the outer 22\% wings of a $\pm 3.5\,\mathrm{nm}$ window around $\lambda_0$, searches for the absorption minimum strictly inside a narrow $\pm 0.8\,\mathrm{nm}$ centroid window ($\pm 365\,\mathrm{km\,s^{-1}}$ at $\mathrm{H}\alpha$), and refines $\lambda_{\mathrm{obs}}$ using three-point parabolic interpolation around the discrete minimum. Relativistic radial velocity and trapezoidal equivalent width follow:
+\begin{equation}
+  v_r = c\,\frac{(1+z)^2 - 1}{(1+z)^2 + 1}, \quad 1+z = \frac{\lambda_{\mathrm{obs}}}{\lambda_0}, \qquad
+  EW = \int_{\lambda_{\mathrm{obs}}-3\,\mathrm{FWHM}}^{\lambda_{\mathrm{obs}}+3\,\mathrm{FWHM}} \left(1 - \frac{F_\lambda}{F_c}\right)\,d\lambda,
+\end{equation}
+with Cayrel-style uncertainty $\sigma_{EW} \approx 1.5\sqrt{\mathrm{FWHM}\,\Delta\lambda}/\mathrm{SNR}$. Because closely spaced doublets (Na\,I\,D$_1$/D$_2$ separated by $0.60\,\mathrm{nm}$, or Mg\,I\,$b_1$/$b_2$) can still bias individual centroids at $R \sim 1800\text{--}3500$, \texttt{robustRadialVelocity} computes the median velocity across detected atomic lines, rejects outliers beyond $3 \times (1.4826\,\mathrm{MAD})$, and returns the inverse-variance weighted mean of the surviving lines.
+
+\subsection{Client-Side Binary 1D FITS and Tabular Parsers}
+Tabular spectra (CSV, TSV, or whitespace-delimited ASCII) are handled by \texttt{parseTabularSpectrum}, which skips comment headers (\texttt{\#}, \texttt{//}), sorts wavelengths monotonically, retains optional flux uncertainties in column~3, and converts \AA ngstr\"oms to nanometers whenever $\mathrm{median}(\lambda) > 1500$.
+
+Binary 1D FITS files are parsed directly in browser memory by \texttt{parseFits1DSpectrum} without external libraries:
+\begin{enumerate}
+  \item Decode 80-byte ASCII header cards sequentially from the \texttt{ArrayBuffer} until the \texttt{END} keyword, extracting \texttt{BITPIX}, \texttt{NAXIS1}, \texttt{CRVAL1}, \texttt{CDELT1} (or \texttt{CD1\_1}), \texttt{CRPIX1}, \texttt{DC-FLAG}, \texttt{CUNIT1}, and \texttt{OBJECT}.
+  \item Advance the byte offset to the next 2880-byte FITS block boundary: $\mathrm{offset} = 2880\,\lceil (\mathrm{endPos}+80)/2880 \rceil$.
+  \item Read big-endian IEEE 32-bit (\texttt{BITPIX=-32}) or 64-bit (\texttt{BITPIX=-64}) floats via \texttt{DataView.getFloat32/64(..., false)}, reconstruct linear or $\log_{10}(\lambda)$ (\texttt{DC-FLAG=1}) dispersion grids, and normalize units to nanometers.
+\end{enumerate}
+
+\subsection{Derived Stellar Parameters and Uncertainty Propagation}
+Given parallax $\varpi \pm \sigma_\varpi$ (mas) and apparent visual magnitude $m_V$, \texttt{deriveStellarParameters} computes $d_{\mathrm{pc}} = 1000/\varpi$, $M_V = m_V - 5\log_{10}(d_{\mathrm{pc}}) + 5$, the piecewise polynomial bolometric correction $BC_V(T_{\mathrm{eff}})$ of \citet{Torres2010}, bolometric luminosity $L/L_\odot = 10^{-0.4(M_V + BC_V - M_{\mathrm{bol},\odot})}$, Stefan--Boltzmann radius $R/R_\odot = \sqrt{L/L_\odot}\,(T_{\mathrm{eff},\odot}/T_{\mathrm{eff}})^2$, and surface gravity $\log_{10} g = \log_{10}(100\,GM/R^2)$ (cgs), propagating first-order Gaussian uncertainties through every step.

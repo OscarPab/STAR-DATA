@@ -1,0 +1,11 @@
+\section{Limitations and Planned Extensions}
+\label{sec:discussion}
+
+Using StarSpectra responsibly in research or teaching requires acknowledging the physical boundaries of its v2.1 engine:
+
+\begin{enumerate}
+  \item \textbf{Blackbody continua vs.\ model atmospheres:} A single-temperature Planck function captures the optical slope of weakly reddened FGK stars well, but deviates from real atmospheres across the Balmer jump in O/B/A stars and across broad molecular TiO bands in M stars. Future releases will incorporate client-side interpolation over pre-binned PHOENIX or ATLAS9 model templates.
+  \item \textbf{Interstellar extinction:} Optical spectra of distant luminous stars (e.g., Deneb, Alnilam) experience wavelength-dependent dust reddening $E(B-V)$ that shifts fitted blackbody temperatures downward unless dereddened. Adding a selectable Cardelli--Clayton--Mathis (CCM89) extinction law is planned for v3.0.
+  \item \textbf{Binary table FITS extensions:} The current zero-dependency FITS reader decodes 1D primary HDUs (\texttt{BITPIX=-32/-64}). Supporting \texttt{BINTABLE} extensions---the standard format of SDSS/BOSS, LAMOST, and ESO Phase~3 spectra---will allow direct drag-and-drop analysis of survey FITS files without pre-conversion to CSV.
+  \item \textbf{Emission-line stars:} Line measurement currently assumes photospheric absorption profiles ($F_\lambda < F_c$). Supporting positive equivalent widths and Gaussian emission fitting is needed for Be stars, T~Tauri stars, and active M dwarfs.
+\end{enumerate}

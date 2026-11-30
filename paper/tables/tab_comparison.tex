@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\caption{Comparison of StarSpectra (v2.1) against four widely used stellar spectroscopy and SED tools. Columns summarize execution model, input formats, spectroscopic diagnostics, and Virtual Observatory (VO) connectivity.}
+\label{tab:comparison}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Dimension} & \textbf{StarSpectra v2.1} & \textbf{Astropy / specutils} & \textbf{iSpec} & \textbf{PyAstronomy} & \textbf{VOSA} \\
+\midrule
+Runtime & TypeScript (browser / Node) & Python (local) & Python + Fortran & Python (local) & Server-side web \\
+Setup & Zero-install PWA & Local env & Env + grids & Local env & Web account \\
+Offline mode & Yes (SW + 51 stars) & Yes & Yes & Yes & No \\
+1D FITS / CSV & Client \texttt{DataView} (\texttt{-32/-64}) & Full FITS + WCS & FITS / ASCII & FITS / ASCII & Photometry tables \\
+Continuum / SED & Weighted Planck + $\sigma_T$ & Model fitting API & Model grids & Utilities & Grid SED + Bayes \\
+Line EW \& $v_r$ & Parabolic + MAD filter & EW API, CCF & Synthesis / CCF & CCF & Photometric only \\
+Live VO / TAP & SIMBAD + NASA TAP & Via \texttt{astroquery} & Local tables & Limited & VO photometry \\
+Atmosphere physics & Planck + pseudo-Voigt & External grids & ATLAS9 / MARCS & External grids & Kurucz / BT-Settl \\
+Primary scope & Quick-look 1D QA \& teaching & Scripted pipelines & High-$R$ abundances & General scripts & Multi-band SEDs \\
+\bottomrule
+\end{tabularx}
+\end{table}

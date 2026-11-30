@@ -1,0 +1,35 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=0.86\textwidth,
+  height=4.8cm,
+  bar width=14pt,
+  ylabel={Relative $T_{\mathrm{eff}}$ Error (\%)},
+  xlabel={Continuum Signal-to-Noise Ratio (SNR)},
+  symbolic x coords={Noiseless, SNR 100, SNR 50, SNR 20},
+  xtick=data,
+  ymin=0, ymax=6.4,
+  grid=major,
+  grid style={dashed, gray!35},
+  legend pos=north west,
+  legend style={font=\scriptsize},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  nodes near coords,
+  nodes near coords style={font=\tiny}
+]
+\addplot[fill=blue!65!white, draw=blue!80!black] coordinates {
+  (Noiseless, 0.00) (SNR 100, 0.28) (SNR 50, 0.55) (SNR 20, 1.37)
+};
+\addlegendentry{Mean error across 8 $T_{\mathrm{eff}}$}
+\addplot[fill=orange!70!white, draw=orange!85!black] coordinates {
+  (Noiseless, 0.00) (SNR 100, 1.17) (SNR 50, 2.32) (SNR 20, 5.61)
+};
+\addlegendentry{Worst-case error ($25{,}000\,\mathrm{K}$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Mean and worst-case relative $T_{\mathrm{eff}}$ recovery errors of \texttt{fitBlackbodyTemperature} across $3{,}200\text{--}25{,}000\,\mathrm{K}$ as a function of continuum SNR. Errors grow smoothly at higher temperatures because the optical $380\text{--}720\,\mathrm{nm}$ bandpass samples only the Rayleigh--Jeans tail when $T_{\mathrm{eff}} > 15{,}000\,\mathrm{K}$.}
+\label{fig:planck_snr}
+\end{figure}

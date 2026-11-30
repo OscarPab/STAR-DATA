@@ -1,0 +1,10 @@
+\section{Related Software and Positioning}
+\label{sec:sota}
+
+Choosing a browser-native TypeScript implementation implies deliberate trade-offs relative to desktop Python packages and remote web portals. Table~\ref{tab:comparison} places StarSpectra (v2.1) alongside four tools commonly used for stellar spectra and spectral energy distributions (SEDs).
+
+\input{tables/tab_comparison}
+
+\texttt{Astropy} \citep{Astropy2022} and \texttt{specutils} \citep{Earl2024} provide comprehensive world coordinate system (WCS) handling, multi-extension FITS I/O, and composable fitting primitives for scripted pipelines, while \texttt{iSpec} \citep{BlancoCuaresma2014} couples synthetic spectral fitting with full 1D LTE radiative-transfer codes (such as SPECTRUM, Turbospectrum, and MOOG) for high-resolution ($R \gtrsim 40{,}000$) abundance determinations. \texttt{VOSA} \citep{Bayo2008} targets multi-band photometric SEDs using server-side model grids (Kurucz, BT-Settl) and Virtual Observatory photometry.
+
+StarSpectra does not attempt to duplicate full radiative-transfer synthesis or multi-extension survey pipelines. Instead, it targets two workflows where existing packages introduce unnecessary friction: (i) fast, client-side 1D optical diagnostics (continuum fitting, line centroiding, equivalent widths, and parallax/Stefan--Boltzmann consistency checks) with zero local installation, and (ii) reproducible classroom laboratories where students can load real 1D FITS or CSV spectra, manipulate radial velocity shifts interactively, and export structured JSON/CSV reports for grading or further analysis.

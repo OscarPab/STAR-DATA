@@ -1,0 +1,78 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=top,
+  width=0.88\textwidth,
+  height=4.8cm,
+  ylabel={Measured $v_r$ (km\,s$^{-1}$)},
+  xmin=-230, xmax=280,
+  ymin=-235, ymax=285,
+  xticklabels=\empty,
+  grid=major,
+  grid style={dashed, gray!35},
+  legend pos=north west,
+  legend style={font=\scriptsize},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize}
+]
+\addplot[domain=-220:270, dashed, gray, thick] {x};
+\addlegendentry{1:1 identity}
+\addplot+[
+  only marks,
+  mark=*,
+  mark size=2.2pt,
+  color=blue!75!black,
+  error bars/.cd,
+  y dir=both,
+  y explicit
+] coordinates {
+  (-200, -203.51) +- (0, 2.17)
+  (-110.5, -107.05) +- (0, 1.96)
+  (-50, -50.22) +- (0, 3.93)
+  (0, 2.94) +- (0, 2.65)
+  (54.3, 57.52) +- (0, 2.54)
+  (150, 151.67) +- (0, 4.91)
+  (250, 253.08) +- (0, 3.11)
+};
+\addlegendentry{StarSpectra (MAD)}
+\end{axis}
+
+\begin{axis}[
+  at={(top.below south west)},
+  anchor=north west,
+  yshift=-0.15cm,
+  width=0.88\textwidth,
+  height=2.6cm,
+  xlabel={True Radial Velocity $v_{r,\mathrm{true}}$ (km\,s$^{-1}$)},
+  ylabel={$\Delta v_r$ (km\,s$^{-1}$)},
+  xmin=-230, xmax=280,
+  ymin=-6.5, ymax=6.5,
+  grid=major,
+  grid style={dashed, gray!35},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize}
+]
+\addplot[domain=-230:280, dashed, gray] {0};
+\addplot+[
+  only marks,
+  mark=square*,
+  mark size=2pt,
+  color=teal!75!black,
+  error bars/.cd,
+  y dir=both,
+  y explicit
+] coordinates {
+  (-200, -3.51) +- (0, 2.17)
+  (-110.5, 3.45) +- (0, 1.96)
+  (-50, -0.22) +- (0, 3.93)
+  (0, 2.94) +- (0, 2.65)
+  (54.3, 3.22) +- (0, 2.54)
+  (150, 1.67) +- (0, 4.91)
+  (250, 3.08) +- (0, 3.11)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Multi-line Doppler velocity recovery (top) and residuals $\Delta v_r = v_{r,\mathrm{meas}} - v_{r,\mathrm{true}}$ (bottom) on synthetic G2V spectra ($R=3500$, $\mathrm{SNR}=100$). All residuals lie within $\pm 3.51\,\mathrm{km\,s^{-1}}$ ($\mathrm{RMSE}=2.82\,\mathrm{km\,s^{-1}}$), well below the single-element resolution $c/R \approx 85.7\,\mathrm{km\,s^{-1}}$.}
+\label{fig:rv_plot}
+\end{figure}

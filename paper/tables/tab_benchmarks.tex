@@ -1,0 +1,77 @@
+\begin{table}[htbp]
+\centering
+\caption{Weighted Planck $T_{\mathrm{eff}}$ recovery across eight temperatures ($3{,}200$ to $25{,}000\,\mathrm{K}$, 200 optical bins over $380\text{--}720\,\mathrm{nm}$) under four continuum SNR levels.}
+\label{tab:bb_bench}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Continuum SNR} & \textbf{Mean Rel.\ Err.\ (\%)} & \textbf{Max Rel.\ Err.\ (\%)} & \textbf{Mean $R^2$} \\
+\midrule
+Noiseless ($\infty$) & 0.000 & 0.000 & 1.0000 \\
+100 & 0.278 & 1.172 & 0.9951 \\
+50 & 0.554 & 2.318 & 0.9813 \\
+20 & 1.370 & 5.606 & 0.9034 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Multi-line Doppler velocity recovery on synthetic G2V spectra ($5772\,\mathrm{K}$, $R=3500$, $\mathrm{SNR}=100$, 2,000 pixels) using parabolic centroiding and MAD outlier rejection.}
+\label{tab:rv_bench}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\textbf{True $v_r$} & \textbf{Measured $v_r$} & \textbf{Residual} & \textbf{Lines} & \textbf{Rejected} \\
+\textbf{(km\,s$^{-1}$)} & \textbf{(km\,s$^{-1}$)} & \textbf{(km\,s$^{-1}$)} & \textbf{Retained} & \textbf{(MAD)} \\
+\midrule
+$-200.0$ & $-203.51 \pm 2.17$ & $-3.51$ & 10 & 4 \\
+$-110.5$ & $-107.05 \pm 1.96$ & $+3.45$ & 10 & 4 \\
+$-50.0$ & $-50.22 \pm 3.93$ & $-0.22$ & 11 & 3 \\
+$0.0$ & $+2.94 \pm 2.65$ & $+2.94$ & 12 & 2 \\
+$+54.3$ & $+57.52 \pm 2.54$ & $+3.22$ & 12 & 2 \\
+$+150.0$ & $+151.67 \pm 4.91$ & $+1.67$ & 13 & 1 \\
+$+250.0$ & $+253.08 \pm 3.11$ & $+3.08$ & 12 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Validation of derived distances, photometric Stefan--Boltzmann radii (via Torres $BC_V$), and surface gravities against published literature values for seven benchmark stars.}
+\label{tab:stars_bench}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Star (MK)} & \textbf{Pub.\ $d$ (ly)} & \textbf{Calc.\ $d$ (ly)} & \textbf{Pub.\ $R$ ($R_\odot$)} & \textbf{Calc.\ $R$ ($R_\odot$)} & \textbf{Pub.\ $\log g$} & \textbf{Calc.\ $\log g$} \\
+\midrule
+Sun (G2V) & $1.58\times10^{-5}$ & $1.58\times10^{-5}$ & 1.000 & 0.994 & 4.44 & 4.44 \\
+Sirius A (A1V) & 8.60 & 8.601 & 1.711 & 1.723 & 4.28 & 4.29 \\
+$\alpha$ Cen A (G2V) & 4.365 & 4.365 & 1.218 & 1.229 & 4.30 & 4.30 \\
+Procyon A (F5IV-V) & 11.46 & 11.462 & 2.048 & 2.058 & 3.99 & 3.99 \\
+Vega (A0Va) & 25.04 & 25.045 & 2.362 & 2.624 & 3.95 & 4.02 \\
+Arcturus (K1.5III) & 36.70 & 36.717 & 25.40 & 26.54 & 1.66 & 1.66 \\
+Proxima Cen (M5.5Ve) & 4.2465 & 4.246 & 0.154 & 0.214 & 5.15 & 5.15 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Single-threaded wall-clock execution times averaged over 30--100 runs on Node.js v22.14.0 after JIT warmup (\texttt{benchmarks/results.json}).}
+\label{tab:timings}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Operation} & \textbf{Mean Time (ms)} \\
+\midrule
+1D FITS decoding (4,096 pixels, \texttt{BITPIX=-32}) & 0.472 \\
+1D FITS decoding (16,384 pixels, \texttt{BITPIX=-32}) & 2.527 \\
+Pseudo-continuum normalization (1,200 pixels) & 0.221 \\
+Multi-line EW + MAD Doppler measurement (1,200 pixels) & 0.191 \\
+Synthetic Planck + Voigt spectrum ($R=1800$, 1,200 px) & 1.255 \\
+Full nonlinear Planck $T_{\mathrm{eff}}$ fit (1,200 pixels) & 59.399 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,45 @@
+\section{Software Architecture and Virtual Observatory Integration}
+\label{sec:arch}
+
+The codebase is organized into three isolated layers (Figure~\ref{fig:arch}): a pure numerical engine (\texttt{src/physics/}), a data-access layer combining a curated local catalog with live VO/TAP clients (\texttt{src/utils/}, \texttt{src/services/}), and a React~18 / TypeScript presentation layer (\texttt{src/components/}, \texttt{src/pages/}). Separating \texttt{src/physics/} from React and DOM APIs ensures that every astrophysical routine can be unit-tested and benchmarked headlessly under Node.js without browser emulation.
+
+\input{figures/fig_architecture}
+
+\subsection{Curated Benchmark Catalog}
+The local catalog (\texttt{src/utils/starDatabase.ts}) stores 51 unique stars spanning MK classes O through M plus white dwarfs (D). Rather than scraping unverified lists, every entry carries numeric physical parameters, uncertainties where published, iron abundance $[\mathrm{Fe/H}]$ in dex, J2000 coordinates, and explicit bibliographic references. The sample includes the Sun under IAU~2015 Resolution~B3 constants \citep{Prsa2016}, seven Gaia FGK Benchmark Stars \citep{Heiter2015} ($\alpha$~Cen~A, Procyon~A, Arcturus, Aldebaran, $\tau$~Ceti, $\varepsilon$~Eridani, and 61~Cyg~A), luminous O/B supergiants (Alnitak, Alnilam, Rigel, Spica), cool M supergiants and red dwarfs (Betelgeuse, Antares, Proxima Centauri, TRAPPIST-1, Barnard's Star), and nearby white dwarfs (Sirius~B, 40~Eri~B).
+
+\subsection{Live SIMBAD and NASA Exoplanet Archive TAP Clients}
+Any target absent from the local catalog---or any search explicitly routed to live archives---triggers parallel HTTPS/CORS queries from \texttt{src/services/astroAPIs.ts} using the IVOA Table Access Protocol (TAP). No third-party CORS proxy is used; both endpoints natively support cross-origin requests from browsers:
+
+\begin{itemize}
+  \item \textbf{SIMBAD TAP (CDS, Strasbourg):} queries \url{https://simbad.cds.unistra.fr/simbad/sim-tap/sync} with an ADQL join over \texttt{basic}, \texttt{ident}, and \texttt{allfluxes}:
+\begin{verbatim}
+SELECT TOP 1 b.main_id, b.ra, b.dec, b.sp_type,
+  b.plx_value, b.plx_err, b.rvz_radvel, b.rvz_err,
+  f.V, f.B
+FROM basic AS b
+JOIN ident AS i ON i.oidref = b.oid
+LEFT JOIN allfluxes AS f ON f.oidref = b.oid
+WHERE i.id = '<sanitized_target>'
+\end{verbatim}
+  \item \textbf{NASA Exoplanet Archive TAP (Caltech/IPAC):} queries \url{https://exoplanetarchive.ipac.caltech.edu/TAP/sync} on the composite planetary systems table \texttt{pscomppars} for host $T_{\mathrm{eff}}$, $R_\star$, $M_\star$, $[\mathrm{Fe/H}]$, $\log g$, $\log_{10}(L/L_\odot)$, distance, $V$ magnitude, and planet count.
+\end{itemize}
+
+When both services return a record (e.g., for exoplanet hosts such as HD~209458 or Kepler-22), the client merges NASA's spectroscopic stellar parameters with SIMBAD's trigonometric parallax, $(B-V)$ color, and radial velocity, preserving both provenance strings in the exported JSON report.
+
+\subsection{User Interface, Drag-and-Drop Ingestion, and Offline PWA}
+Figures~\ref{fig:app_analyzer} and~\ref{fig:app_hr} show the deployed StarSpectra v2.1 interface. The main view combines an autocomplete galactic search bar (with one-click category presets and live NASA/SIMBAD lookup), physical parameter cards equipped with click/hover educational tooltips (\texttt{InfoTooltip}), a drag-and-drop CSV/TSV/FITS upload zone with a downloadable test spectrum, and an interactive SVG spectrum analyzer. The secondary \texttt{/database} view renders an interactive Hertzsprung--Russell diagram paired with class filters and CSV/JSON catalog export. A W3C Web App Manifest (\texttt{public/manifest.webmanifest}) and Service Worker (\texttt{public/sw.js}) cache the application shell and local 51-star dataset for offline use while routing external TAP traffic directly to the network.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/app_analyzer.png}
+\caption{Deployed StarSpectra v2.1 Spectrum Analyzer (\url{https://star-data.vercel.app/}) displaying the Solar (G2V) physical parameters, drag-and-drop CSV/FITS upload zone, weighted Planck fit ($5{,}777 \pm 5\,\mathrm{K}$, $\lambda_{\max}=501.6\,\mathrm{nm}$, $R^2=0.9879$), and interactive NIST absorption-line plot.}
+\label{fig:app_analyzer}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/app_hr_catalog.png}
+\caption{Curated 51-star catalog and interactive Hertzsprung--Russell diagram (\texttt{/database}), plotting inverted $\log T_{\mathrm{eff}}$ versus bolometric luminosity $\log(L/L_\odot)$ with spectral-class filters, CSV export, and per-star detail panel.}
+\label{fig:app_hr}
+\end{figure}

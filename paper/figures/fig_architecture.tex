@@ -1,0 +1,31 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.7cm,
+  layer/.style={rectangle, rounded corners=4pt, draw=blue!55!black, fill=blue!5, text width=0.90\textwidth, align=center, inner sep=7pt, font=\footnotesize},
+  core/.style={rectangle, rounded corners=4pt, draw=teal!60!black, fill=teal!7, text width=0.90\textwidth, align=center, inner sep=7pt, font=\footnotesize},
+  ext/.style={rectangle, rounded corners=4pt, draw=purple!60!black, fill=purple!5, text width=0.42\textwidth, align=center, inner sep=6pt, font=\footnotesize},
+  arrow/.style={-{Stealth[length=2.3mm]}, thick, draw=black!70}
+]
+  \node[layer] (ui) {\textbf{Presentation \& Offline PWA Layer (\texttt{src/components/}, \texttt{src/pages/}, \texttt{public/sw.js})}\\
+  Galactic Search Hub $\cdot$ Interactive SVG Spectrum Analyzer (drag-and-drop CSV/FITS) $\cdot$ H--R Diagram $\cdot$ Didactic Guide $\cdot$ CSV/JSON Export};
+
+  \node[core, below=of ui] (phys) {\textbf{Decoupled Astrophysics Core (\texttt{src/physics/})}\\
+  CODATA/IAU~2015 Constants $\cdot$ Weighted Planck/Wien Fitting $\cdot$ NIST/TiO Line Catalog $\cdot$ Pseudo-Voigt Synthesis\\
+  Parabolic Centroiding $\cdot$ MAD Relativistic Doppler $\cdot$ Trapezoidal EW (Cayrel $\sigma$) $\cdot$ Binary 1D FITS Parser $\cdot$ Stefan--Boltzmann};
+
+  \node[ext, below left=0.65cm and -0.42\textwidth of phys] (local) {\textbf{Curated Reference Catalog}\\
+  \texttt{src/utils/starDatabase.ts}\\
+  51 Unique Stars (O--M, D; Sun, Gaia FGK, Hosts)};
+
+  \node[ext, below right=0.65cm and -0.42\textwidth of phys] (tap) {\textbf{Live VO/TAP Clients}\\
+  \texttt{src/services/astroAPIs.ts}\\
+  SIMBAD TAP (CDS) + NASA Exoplanet Archive TAP};
+
+  \draw[arrow] (ui.south) -- (phys.north);
+  \draw[arrow] (phys.south) -- (local.north);
+  \draw[arrow] (phys.south) -- (tap.north);
+\end{tikzpicture}
+\caption{Three-layer software architecture of StarSpectra. Pure numerical routines in \texttt{src/physics/} have zero React or DOM dependencies and are shared directly between the browser PWA and the Node.js \texttt{Vitest} test/benchmark suites.}
+\label{fig:arch}
+\end{figure}

@@ -1,0 +1,25 @@
+\section{Validation and Performance Benchmarks}
+\label{sec:validation}
+
+Every push to the repository executes strict TypeScript typechecking (\texttt{tsc --noEmit}), 14 unit and physical validation tests (\texttt{tests/physics.test.ts}), a reproducible quantitative benchmark suite (\texttt{benchmarks/runBenchmarks.test.ts}), and a production Vite build under GitHub Actions CI. Numerical metrics below come directly from the archived run in \texttt{benchmarks/results.json} (Node.js v22.14.0).
+
+\subsection{Blackbody Temperature Recovery Across SNR}
+Table~\ref{tab:bb_bench} and Figure~\ref{fig:planck_snr} evaluate \texttt{fitBlackbodyTemperature} across eight effective temperatures ($3{,}200$, $4{,}300$, $5{,}772$, $6{,}550$, $8{,}600$, $10{,}000$, $15{,}000$, and $25{,}000\,\mathrm{K}$) sampled over 200 optical bins ($380\text{--}720\,\mathrm{nm}$). At $\mathrm{SNR}=100$, the mean relative error is $0.278\%$ ($R^2 = 0.9951$); even at $\mathrm{SNR}=20$, mean error stays at $1.370\%$. The worst-case error consistently occurs at $25{,}000\,\mathrm{K}$ because the optical bandpass samples only the Rayleigh--Jeans tail ($\lambda \gg \lambda_{\max} \approx 116\,\mathrm{nm}$), where spectral slope becomes weakly sensitive to temperature.
+
+\input{figures/fig_planck_snr}
+
+\subsection{Multi-Line Doppler Velocity Recovery}
+Synthetic Solar-type spectra (G2V, $5772\,\mathrm{K}$, $R=3500$, $\mathrm{SNR}=100$, 2,000 pixels) were generated at seven velocities spanning $[-200, +250]\,\mathrm{km\,s^{-1}}$ and passed through \texttt{normalizeContinuum}, \texttt{measureSpectralLine}, and \texttt{robustRadialVelocity}. Figure~\ref{fig:rv_plot} and Table~\ref{tab:rv_bench} show that MAD filtering rejects 1--4 blended lines per spectrum and holds all residuals within $[-3.51, +3.45]\,\mathrm{km\,s^{-1}}$ ($\mathrm{RMSE}=2.82\,\mathrm{km\,s^{-1}}$), roughly $1/30$ of a single resolution element ($c/R \approx 85.7\,\mathrm{km\,s^{-1}}$).
+
+\input{figures/fig_doppler_bench}
+
+\subsection{Benchmark Star Consistency and Execution Latency}
+Table~\ref{tab:stars_bench} tests \texttt{deriveStellarParameters} against seven published benchmark stars. Parallax distances and surface gravities reproduce literature values to $\le 0.01\,\mathrm{dex}$ across the entire H--R diagram. Photometric Stefan--Boltzmann radii agree to $<1\%$ for the Sun, Sirius~A, $\alpha$~Cen~A, and Procyon~A, and to $4.5\%$ for the K-giant Arcturus. Two instructive physical deviations appear:
+\begin{itemize}
+  \item \textbf{Vega ($+11\%$ in calculated $R$):} Vega rotates near breakup velocity and is observed almost pole-on; von~Zeipel gravity darkening makes the poles significantly hotter and brighter than the equator, inflating any isotropic photometric radius estimate.
+  \item \textbf{Proxima Centauri ($+38\%$ in calculated $R$):} At $3{,}042\,\mathrm{K}$ (M5.5Ve), optical TiO absorption depresses the $V$ band strongly, placing the star near the cool boundary where polynomial $BC_V(T_{\mathrm{eff}})$ relations exhibit large intrinsic scatter.
+\end{itemize}
+
+Single-threaded execution latencies (Table~\ref{tab:timings}) confirm interactive responsiveness in browser memory: 4,096-pixel 1D FITS decoding takes $0.472\,\mathrm{ms}$, multi-line EW and MAD Doppler analysis takes $0.191\,\mathrm{ms}$, and full 1,200-pixel nonlinear Planck fitting completes in $59.4\,\mathrm{ms}$.
+
+\input{tables/tab_benchmarks}
