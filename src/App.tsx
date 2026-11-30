@@ -3,6 +3,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
 import Home from './pages/Home';
+import AnalyzerPage from './pages/AnalyzerPage';
+import GuidePage from './pages/GuidePage';
 import About from './pages/About';
 import StarDatabase from './pages/StarDatabase';
 import { StarRecord } from './types';
@@ -114,8 +116,18 @@ function App() {
         return true;
       }
 
+      // If forceLive was requested for a solar/catalog star not indexed in extrasolar TAP (e.g. "Sol"),
+      // fall back gracefully to the verified local catalog instead of showing a dead-end error.
+      if (forceLive) {
+        const fallbackLocal = searchStarInDatabase(query);
+        if (fallbackLocal) {
+          setStarData(fallbackLocal);
+          return true;
+        }
+      }
+
       throw new Error(
-        `No se encontró "${query}" ni en el catálogo local ni en las APIs en vivo de NASA Exoplanet Archive / SIMBAD. Prueba con "Sol", "Sirius A", "TRAPPIST-1", "HD 209458" o "Kepler-22".`
+        `No se encontró "${query}" ni en el catálogo local ni en las APIs en vivo de NASA Exoplanet Archive / SIMBAD. Prueba con "Sol", "Sirius", "Vega", "TRAPPIST-1", "HD 209458" o "Kepler-22".`
       );
     } catch (err: any) {
       setError(err.message || 'Error al consultar la estrella.');
@@ -138,10 +150,11 @@ function App() {
           <Header />
           <main className="main-content">
             <Routes>
+              <Route path="/" element={<Home />} />
               <Route
-                path="/"
+                path="/analyzer"
                 element={
-                  <Home
+                  <AnalyzerPage
                     starData={starData}
                     onSearch={handleSearchStar}
                     loading={loading}
@@ -149,6 +162,7 @@ function App() {
                   />
                 }
               />
+              <Route path="/guide" element={<GuidePage />} />
               <Route path="/about" element={<About />} />
               <Route
                 path="/database"

@@ -44,13 +44,17 @@ const Hero: React.FC = () => {
           </p>
 
           <div className="hero-actions">
-            <a href="#search" className="primary-button">
+            <Link to="/analyzer" className="primary-button">
               <Star size={20} />
               Abrir Analizador
-            </a>
+            </Link>
+            <Link to="/guide" className="secondary-button">
+              <Sparkles size={20} />
+              Guía Interactiva
+            </Link>
             <Link to="/database" className="secondary-button">
               <Database size={20} />
-              Catálogo y Diagrama H-R
+              Catálogo y H-R
             </Link>
           </div>
 

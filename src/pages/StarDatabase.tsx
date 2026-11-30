@@ -65,7 +65,7 @@ const StarDatabase: React.FC<StarDatabaseProps> = ({ onSelectAndAnalyze }) => {
 
   const handleAnalyzeInDetail = (star: StarRecord) => {
     onSelectAndAnalyze(star);
-    navigate('/#search');
+    navigate('/analyzer');
   };
 
   const selectedDerived = useMemo(

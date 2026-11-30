@@ -1,10 +1,10 @@
-const CACHE_NAME = 'starspectra-pwa-v2.2.1';
+const CACHE_NAME = 'starspectra-pwa-v2.3.0';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/favicon.svg',
-  '/og-cover.svg',
+  '/og-cover.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -32,8 +32,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Always fetch live external astronomy APIs directly from network
-  if (url.origin !== self.location.origin) return;
+  // Always fetch live external astronomy APIs and local /api/ proxy directly from network
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   // Navigation requests (including subpages like /database, /about):
   // Always bypass HTTP cache to avoid stale index.html pointing to deleted JS/CSS hashes

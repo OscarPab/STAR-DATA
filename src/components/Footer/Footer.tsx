@@ -11,9 +11,9 @@ const Footer: React.FC = () => {
   const stats = useMemo(() => getDatabaseStats(), []);
 
   const navigationLinks = [
-    { name: 'Analizador Espectral', url: '/#search', icon: <Star size={14} /> },
+    { name: 'Analizador Espectral', url: '/analyzer', icon: <Star size={14} /> },
+    { name: 'Guía Interactiva', url: '/guide', icon: <BookOpen size={14} /> },
     { name: 'Catálogo & Diagrama H-R', url: '/database', icon: <Database size={14} /> },
-    { name: 'Fuentes & APIs', url: '/#database-info', icon: <BookOpen size={14} /> },
     { name: 'Acerca del Proyecto', url: '/about', icon: <Users size={14} /> },
   ];
 

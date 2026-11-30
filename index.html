@@ -25,27 +25,41 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="StarSpectra" />
 
-    <!-- Open Graph (Facebook, WhatsApp, LinkedIn) -->
+    <!-- Open Graph (Facebook, WhatsApp, LinkedIn, Discord, Telegram) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_MX" />
     <meta property="og:site_name" content="StarSpectra" />
     <meta property="og:url" content="https://star-data.vercel.app/" />
-    <meta property="og:title" content="StarSpectra — Análisis Espectral de Estrellas y Catálogo Astrofísico" />
+    <meta property="og:title" content="StarSpectra — Análisis Espectral de Estrellas y Catálogo NASA/SIMBAD" />
     <meta
       property="og:description"
-      content="Explora 51 estrellas verificadas (incluyendo el Sol), sube espectros reales CSV/FITS, ajusta curvas de Planck y consulta NASA y SIMBAD en tiempo real."
+      content="Explora 51 estrellas verificadas, sube espectros reales CSV/FITS, ajusta curvas de Planck, aprende en la guía interactiva y consulta NASA y SIMBAD en vivo."
     />
-    <meta property="og:image" content="https://star-data.vercel.app/og-cover.svg" />
-    <meta property="og:image:alt" content="StarSpectra — Plataforma galáctica de análisis espectral de estrellas" />
+    <meta property="og:image" content="https://star-data.vercel.app/og-cover.png?v=2" />
+    <meta property="og:image:secure_url" content="https://star-data.vercel.app/og-cover.png?v=2" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="StarSpectra — Plataforma científica de análisis espectral de estrellas" />
 
     <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://star-data.vercel.app/" />
     <meta name="twitter:title" content="StarSpectra — Análisis Espectral de Estrellas" />
     <meta
       name="twitter:description"
-      content="Analizador espectral interactivo (Planck, Doppler, NIST, FITS/CSV), diagrama H-R y consultas en vivo a NASA y SIMBAD."
+      content="Analizador espectral interactivo (Planck, Doppler, NIST, FITS/CSV), guía interactiva, diagrama H-R y consultas en vivo a NASA y SIMBAD."
     />
-    <meta name="twitter:image" content="https://star-data.vercel.app/og-cover.svg" />
+    <meta name="twitter:image" content="https://star-data.vercel.app/og-cover.png?v=2" />
+    <meta name="twitter:image:alt" content="StarSpectra — Espectroscopía Estelar Interactiva" />
+
+    <!-- Microdata fallback for WhatsApp / Search crawlers -->
+    <meta itemprop="name" content="StarSpectra — Análisis Espectral de Estrellas" />
+    <meta
+      itemprop="description"
+      content="Analiza espectros estelares en CSV/FITS, cuerpo negro de Planck, efecto Doppler, diagrama H-R y consultas en vivo a NASA y SIMBAD."
+    />
+    <meta itemprop="image" content="https://star-data.vercel.app/og-cover.png?v=2" />
 
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -65,7 +79,7 @@
             "name": "StarSpectra",
             "applicationCategory": "EducationalApplication",
             "operatingSystem": "Web, Android, iOS, Windows, macOS, Linux (PWA)",
-            "softwareVersion": "2.1.0",
+            "softwareVersion": "2.3.0",
             "url": "https://star-data.vercel.app/",
             "codeRepository": "https://github.com/OscarPab/STAR-DATA",
             "license": "https://opensource.org/licenses/BSD-3-Clause",

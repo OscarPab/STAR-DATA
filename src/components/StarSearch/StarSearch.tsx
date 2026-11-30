@@ -200,10 +200,10 @@ const StarSearch: React.FC<StarSearchProps> = ({ starData, onSearch, loading, er
                 <Download size={14} style={{ transform: 'rotate(180deg)' }} />
                 <span>Subir mi archivo (CSV / FITS)</span>
               </a>
-              <a href="#guia-didactica" className="hub-help-link">
+              <Link to="/guide" className="hub-help-link">
                 <HelpCircle size={15} />
-                <span>¿Nuevo aquí? Guía rápida</span>
-              </a>
+                <span>¿Nuevo aquí? Guía interactiva</span>
+              </Link>
             </div>
           </div>
 

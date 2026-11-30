@@ -11,15 +11,55 @@ import { CONSTANTS } from '../physics/constants';
 
 export const ASTRONOMY_ENDPOINTS = {
   SIMBAD_TAP: 'https://simbad.cds.unistra.fr/simbad/sim-tap/sync',
+  CDS_SESAME: 'https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/A',
   NASA_EXOPLANET_TAP: 'https://exoplanetarchive.ipac.caltech.edu/TAP/sync',
+  VERCEL_PROXY: '/api/astro-proxy',
 } as const;
+
+const SPANISH_TO_ASTRO_ALIASES: Record<string, string> = {
+  sol: 'Sun',
+  sirio: 'Sirius',
+  'sirio a': 'Sirius A',
+  'sirio b': 'Sirius B',
+  arturo: 'Arcturus',
+  'alfa centauri': 'Alpha Centauri',
+  'alfa centauri a': 'Alpha Centauri A',
+  'alfa centauri b': 'Alpha Centauri B',
+  'próxima centauri': 'Proxima Centauri',
+  'proxima': 'Proxima Centauri',
+  'estrella de barnard': "Barnard's Star",
+  aldebarán: 'Aldebaran',
+  espiga: 'Spica',
+  régulo: 'Regulus',
+  pólux: 'Pollux',
+  cástor: 'Castor',
+  proción: 'Procyon',
+  'gliese 581': 'GJ 581',
+  'gliese 667c': 'GJ 667 C',
+  '51 pegaso': '51 Peg',
+  '51 pegasi': '51 Peg',
+};
+
+export function normalizeAstroQuery(input: string): string {
+  const trimmed = input.trim().replace(/\s+/g, ' ');
+  const key = trimmed.toLowerCase();
+  return SPANISH_TO_ASTRO_ALIASES[key] ?? trimmed;
+}
+
+function isBrowserProduction(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  );
+}
 
 function sanitizeADQL(input: string): string {
   return input.replace(/'/g, "''").trim();
 }
 
 function formatRA(raDeg: number): string {
-  const totalHours = ((raDeg % 360) + 360) % 360 / 15;
+  const totalHours = (((raDeg % 360) + 360) % 360) / 15;
   const h = Math.floor(totalHours);
   const mFloat = (totalHours - h) * 60;
   const m = Math.floor(mFloat);
@@ -74,11 +114,128 @@ function estimateTeffFromSpectralType(spType?: string): number {
 }
 
 /**
- * Queries the SIMBAD TAP service (CDS, Strasbourg) using ADQL over HTTPS (CORS-enabled).
- * Returns live astrometry (RA, Dec, parallax), photometry (B, V), spectral type, and radial velocity.
+ * Queries CDS Sesame (SIMBAD / CfA / VizieR Name Resolver) over HTTPS (CORS-enabled `*`).
+ * Fast, reliable fallback whenever SIMBAD TAP is under maintenance or unreachable.
+ */
+export async function querySimbadSesame(starName: string): Promise<StarRecord | null> {
+  const normalized = normalizeAstroQuery(starName);
+  const candidates = [normalized];
+  if (/\s+[AB]$/i.test(normalized)) {
+    candidates.push(normalized.replace(/\s+[AB]$/i, ''));
+  }
+
+  for (const candidate of candidates) {
+    try {
+      const url = `${ASTRONOMY_ENDPOINTS.CDS_SESAME}?${encodeURIComponent(candidate)}`;
+      const response = await axios.get<string>(url, {
+        timeout: 10000,
+        responseType: 'text',
+      });
+      const text = typeof response.data === 'string' ? response.data : '';
+      if (!text || text.includes('#! Nothing found')) continue;
+
+      const jMatch = text.match(/^%J\s+([-+]?\d+(?:\.\d+)?)\s+([-+]?\d+(?:\.\d+)?)/m);
+      if (!jMatch) continue;
+
+      const ra = parseFloat(jMatch[1]);
+      const dec = parseFloat(jMatch[2]);
+      const mainIdMatch = text.match(/^%I\.0\s+(.+)$/m);
+      const spMatch = text.match(/^%S\s+([^\s]+)/m);
+      const plxMatch = text.match(/^%X\s+([-+]?\d+(?:\.\d+)?)(?:\s+\[([-+]?\d+(?:\.\d+)?)\])?/m);
+      const rvMatch = text.match(/^%V\s+[vz]\s+([-+]?\d+(?:\.\d+)?)(?:[^\n]*\[([-+]?\d+(?:\.\d+)?)\])?/m);
+      const magVMatch = text.match(/^%M\.V\s+([-+]?\d+(?:\.\d+)?)/m);
+      const magBMatch = text.match(/^%M\.B\s+([-+]?\d+(?:\.\d+)?)/m);
+
+      const mainId = mainIdMatch ? mainIdMatch[1].trim() : candidate;
+      const spType = spMatch ? spMatch[1].trim() : undefined;
+      const plxVal = plxMatch ? parseFloat(plxMatch[1]) : undefined;
+      const plxErr = plxMatch && plxMatch[2] ? parseFloat(plxMatch[2]) : undefined;
+      const rvVal = rvMatch ? parseFloat(rvMatch[1]) : undefined;
+      const rvErr = rvMatch && rvMatch[2] ? parseFloat(rvMatch[2]) : undefined;
+      const magV = magVMatch ? parseFloat(magVMatch[1]) : undefined;
+      const magB = magBMatch ? parseFloat(magBMatch[1]) : undefined;
+
+      const colorBV =
+        magB !== undefined && magV !== undefined && Number.isFinite(magB) && Number.isFinite(magV)
+          ? Number((magB - magV).toFixed(3))
+          : undefined;
+
+      const teffK =
+        colorBV !== undefined
+          ? Math.round(estimateTeffFromBV(colorBV))
+          : estimateTeffFromSpectralType(spType);
+
+      let distanceLy = 0;
+      let distanceErrLy: number | undefined;
+      if (plxVal !== undefined && plxVal > 0) {
+        const d = parallaxToDistance(plxVal, plxErr);
+        distanceLy = Number(d.distanceLy.value.toFixed(2));
+        distanceErrLy = d.distanceLy.uncertainty ? Number(d.distanceLy.uncertainty.toFixed(2)) : undefined;
+      }
+
+      const activeSpecies = Array.from(
+        new Set(getActiveLinesForTemperature(teffK, 380, 720).map((l) => l.symbol))
+      );
+
+      const record: StarRecord = {
+        id: `simbad-${String(mainId).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+        name: candidate,
+        bayerName: mainId.replace(/^\*\s*/, '').trim(),
+        constellation: 'Consulta SIMBAD / CDS',
+        spectralType: spType || classifySpectralClassFromTeff(teffK),
+        spectralClass: parseSpectralClass(spType, teffK),
+        evolutionStage: parseEvolutionStage(spType),
+        teffK,
+        magnitudeV: magV !== undefined && Number.isFinite(magV) ? Number(magV.toFixed(2)) : 0,
+        colorBV,
+        parallaxMas: plxVal !== undefined ? Number(plxVal.toFixed(3)) : undefined,
+        parallaxErrMas: plxErr !== undefined ? Number(plxErr.toFixed(3)) : undefined,
+        distanceLy,
+        distanceErrLy,
+        radialVelocityKmS: rvVal !== undefined ? Number(rvVal.toFixed(2)) : undefined,
+        radialVelocityErrKmS: rvErr !== undefined ? Number(rvErr.toFixed(2)) : undefined,
+        coordinates: {
+          rightAscension: Number.isFinite(ra) ? formatRA(ra) : '—',
+          declination: Number.isFinite(dec) ? formatDec(dec) : '—',
+          raDeg: Number.isFinite(ra) ? ra : undefined,
+          decDeg: Number.isFinite(dec) ? dec : undefined,
+        },
+        elements: activeSpecies.length > 0 ? activeSpecies : ['H', 'He'],
+        description: `Objeto resuelto en tiempo real desde SIMBAD / CDS Sesame (Strasbourg). Identificador principal: ${mainId}.`,
+        source: 'SIMBAD / CDS Sesame (Strasbourg)',
+        dataOrigin: 'simbad-tap',
+        references: ['Wenger et al. (2000), A&AS 143, 9 (SIMBAD / CDS Sesame)'],
+      };
+
+      const derived = deriveStellarParameters(record);
+      if (derived.luminositySolar) {
+        record.luminositySolar = Number(derived.luminositySolar.value.toPrecision(4));
+        record.luminosityErrSolar = derived.luminositySolar.uncertainty
+          ? Number(derived.luminositySolar.uncertainty.toPrecision(3))
+          : undefined;
+      }
+      if (derived.radiusSolar) {
+        record.radiusSolar = Number(derived.radiusSolar.value.toPrecision(3));
+        record.radiusErrSolar = derived.radiusSolar.uncertainty
+          ? Number(derived.radiusSolar.uncertainty.toPrecision(2))
+          : undefined;
+      }
+
+      return record;
+    } catch {
+      // Try next candidate
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Queries SIMBAD TAP (via Vercel proxy in production to avoid CORS) and falls back to CDS Sesame.
  */
 export async function querySimbadTAP(starName: string): Promise<StarRecord | null> {
-  const safeName = sanitizeADQL(starName);
+  const normalized = normalizeAstroQuery(starName);
+  const safeName = sanitizeADQL(normalized);
   const adql = `
     SELECT TOP 1
       b.main_id, b.ra, b.dec, b.sp_type, b.plx_value, b.plx_err,
@@ -86,98 +243,113 @@ export async function querySimbadTAP(starName: string): Promise<StarRecord | nul
     FROM basic AS b
     JOIN ident AS i ON i.oidref = b.oid
     LEFT JOIN allfluxes AS f ON f.oidref = b.oid
-    WHERE i.id = '${safeName}'
+    WHERE UPPER(i.id) = UPPER('${safeName}')
+       OR UPPER(i.id) = UPPER('NAME ${safeName}')
   `.trim();
 
-  const params = new URLSearchParams({
-    request: 'doQuery',
-    lang: 'adql',
-    format: 'json',
-    query: adql,
-  });
+  try {
+    let response;
+    if (isBrowserProduction()) {
+      const proxyParams = new URLSearchParams({ source: 'simbad', query: adql });
+      response = await axios.get(`${ASTRONOMY_ENDPOINTS.VERCEL_PROXY}?${proxyParams.toString()}`, {
+        timeout: 9000,
+      });
+    } else {
+      const params = new URLSearchParams({
+        request: 'doQuery',
+        lang: 'adql',
+        format: 'json',
+        query: adql,
+      });
+      response = await axios.get(`${ASTRONOMY_ENDPOINTS.SIMBAD_TAP}?${params.toString()}`, {
+        timeout: 9000,
+      });
+    }
 
-  const response = await axios.get(`${ASTRONOMY_ENDPOINTS.SIMBAD_TAP}?${params.toString()}`, {
-    timeout: 12000,
-  });
+    const rows: any[][] = response.data?.data;
+    if (Array.isArray(rows) && rows.length > 0) {
+      const [mainId, ra, dec, spType, plxVal, plxErr, rvVal, rvErr, magV, magB] = rows[0];
+      const colorBV =
+        typeof magB === 'number' && typeof magV === 'number' ? Number((magB - magV).toFixed(3)) : undefined;
 
-  const rows: any[][] = response.data?.data;
-  if (!Array.isArray(rows) || rows.length === 0) return null;
+      const teffK =
+        colorBV !== undefined
+          ? Math.round(estimateTeffFromBV(colorBV))
+          : estimateTeffFromSpectralType(spType);
 
-  const [mainId, ra, dec, spType, plxVal, plxErr, rvVal, rvErr, magV, magB] = rows[0];
-  const colorBV =
-    typeof magB === 'number' && typeof magV === 'number' ? Number((magB - magV).toFixed(3)) : undefined;
+      let distanceLy = 0;
+      let distanceErrLy: number | undefined;
+      if (typeof plxVal === 'number' && plxVal > 0) {
+        const d = parallaxToDistance(plxVal, typeof plxErr === 'number' ? plxErr : undefined);
+        distanceLy = Number(d.distanceLy.value.toFixed(2));
+        distanceErrLy = d.distanceLy.uncertainty ? Number(d.distanceLy.uncertainty.toFixed(2)) : undefined;
+      }
 
-  const teffK =
-    colorBV !== undefined
-      ? Math.round(estimateTeffFromBV(colorBV))
-      : estimateTeffFromSpectralType(spType);
+      const activeSpecies = Array.from(
+        new Set(getActiveLinesForTemperature(teffK, 380, 720).map((l) => l.symbol))
+      );
 
-  let distanceLy = 0;
-  let distanceErrLy: number | undefined;
-  if (typeof plxVal === 'number' && plxVal > 0) {
-    const d = parallaxToDistance(plxVal, typeof plxErr === 'number' ? plxErr : undefined);
-    distanceLy = Number(d.distanceLy.value.toFixed(2));
-    distanceErrLy = d.distanceLy.uncertainty ? Number(d.distanceLy.uncertainty.toFixed(2)) : undefined;
+      const record: StarRecord = {
+        id: `simbad-${String(mainId).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+        name: String(mainId).replace(/^\*\s*/, '').trim(),
+        constellation: 'Consulta SIMBAD',
+        spectralType: spType ? String(spType).trim() : `${classifySpectralClassFromTeff(teffK)}`,
+        spectralClass: parseSpectralClass(spType, teffK),
+        evolutionStage: parseEvolutionStage(spType),
+        teffK,
+        magnitudeV: typeof magV === 'number' ? Number(magV.toFixed(2)) : 0,
+        colorBV,
+        parallaxMas: typeof plxVal === 'number' ? Number(plxVal.toFixed(3)) : undefined,
+        parallaxErrMas: typeof plxErr === 'number' ? Number(plxErr.toFixed(3)) : undefined,
+        distanceLy,
+        distanceErrLy,
+        radialVelocityKmS: typeof rvVal === 'number' ? Number(rvVal.toFixed(2)) : undefined,
+        radialVelocityErrKmS: typeof rvErr === 'number' ? Number(rvErr.toFixed(2)) : undefined,
+        coordinates: {
+          rightAscension: typeof ra === 'number' ? formatRA(ra) : '—',
+          declination: typeof dec === 'number' ? formatDec(dec) : '—',
+          raDeg: typeof ra === 'number' ? ra : undefined,
+          decDeg: typeof dec === 'number' ? dec : undefined,
+        },
+        elements: activeSpecies.length > 0 ? activeSpecies : ['H', 'He'],
+        description: `Objeto recuperado en tiempo real desde SIMBAD (CDS Strasbourg). ID principal: ${mainId}.`,
+        source: 'SIMBAD TAP (CDS Strasbourg)',
+        dataOrigin: 'simbad-tap',
+        references: ['Wenger et al. (2000), A&AS 143, 9 (SIMBAD)'],
+      };
+
+      const derived = deriveStellarParameters(record);
+      if (derived.luminositySolar) {
+        record.luminositySolar = Number(derived.luminositySolar.value.toPrecision(4));
+        record.luminosityErrSolar = derived.luminositySolar.uncertainty
+          ? Number(derived.luminositySolar.uncertainty.toPrecision(3))
+          : undefined;
+      }
+      if (derived.radiusSolar) {
+        record.radiusSolar = Number(derived.radiusSolar.value.toPrecision(3));
+        record.radiusErrSolar = derived.radiusSolar.uncertainty
+          ? Number(derived.radiusSolar.uncertainty.toPrecision(2))
+          : undefined;
+      }
+
+      return record;
+    }
+  } catch {
+    // Fall through to CDS Sesame
   }
 
-  const activeSpecies = Array.from(
-    new Set(getActiveLinesForTemperature(teffK, 380, 720).map((l) => l.symbol))
-  );
-
-  const record: StarRecord = {
-    id: `simbad-${String(mainId).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-    name: String(mainId).replace(/^\*\s*/, '').trim(),
-    constellation: 'Consulta SIMBAD',
-    spectralType: spType ? String(spType).trim() : `${classifySpectralClassFromTeff(teffK)}`,
-    spectralClass: parseSpectralClass(spType, teffK),
-    evolutionStage: parseEvolutionStage(spType),
-    teffK,
-    magnitudeV: typeof magV === 'number' ? Number(magV.toFixed(2)) : 0,
-    colorBV,
-    parallaxMas: typeof plxVal === 'number' ? Number(plxVal.toFixed(3)) : undefined,
-    parallaxErrMas: typeof plxErr === 'number' ? Number(plxErr.toFixed(3)) : undefined,
-    distanceLy,
-    distanceErrLy,
-    radialVelocityKmS: typeof rvVal === 'number' ? Number(rvVal.toFixed(2)) : undefined,
-    radialVelocityErrKmS: typeof rvErr === 'number' ? Number(rvErr.toFixed(2)) : undefined,
-    coordinates: {
-      rightAscension: typeof ra === 'number' ? formatRA(ra) : '—',
-      declination: typeof dec === 'number' ? formatDec(dec) : '—',
-      raDeg: typeof ra === 'number' ? ra : undefined,
-      decDeg: typeof dec === 'number' ? dec : undefined,
-    },
-    elements: activeSpecies.length > 0 ? activeSpecies : ['H', 'He'],
-    description: `Objeto recuperado en tiempo real desde SIMBAD (CDS Strasbourg). ID principal: ${mainId}.`,
-    source: 'SIMBAD TAP (CDS Strasbourg)',
-    dataOrigin: 'simbad-tap',
-    references: ['Wenger et al. (2000), A&AS 143, 9 (SIMBAD)'],
-  };
-
-  // Enrich derived L and R when parallax and V magnitude are available
-  const derived = deriveStellarParameters(record);
-  if (derived.luminositySolar) {
-    record.luminositySolar = Number(derived.luminositySolar.value.toPrecision(4));
-    record.luminosityErrSolar = derived.luminositySolar.uncertainty
-      ? Number(derived.luminositySolar.uncertainty.toPrecision(3))
-      : undefined;
-  }
-  if (derived.radiusSolar) {
-    record.radiusSolar = Number(derived.radiusSolar.value.toPrecision(3));
-    record.radiusErrSolar = derived.radiusSolar.uncertainty
-      ? Number(derived.radiusSolar.uncertainty.toPrecision(2))
-      : undefined;
-  }
-
-  return record;
+  return querySimbadSesame(normalized);
 }
 
 /**
  * Queries the NASA Exoplanet Archive TAP service (Caltech/IPAC) for exoplanet host stars
- * (table `pscomppars`). Provides peer-reviewed stellar Teff, radius, mass, [Fe/H], log g,
- * distance, and planet count directly from NASA.
+ * (table `pscomppars`). Uses `/api/astro-proxy` in browser production to avoid CORS blocks.
  */
 export async function queryNasaExoplanetArchive(starName: string): Promise<StarRecord | null> {
-  const safeName = sanitizeADQL(starName);
+  const normalized = normalizeAstroQuery(starName);
+  const safeName = sanitizeADQL(normalized);
+  const compactName = sanitizeADQL(normalized.replace(/\s+/g, ''));
+
   const adql = `
     SELECT TOP 1
       hostname, st_spectype, st_teff, st_tefferr1, st_rad, st_raderr1,
@@ -186,16 +358,24 @@ export async function queryNasaExoplanetArchive(starName: string): Promise<StarR
     FROM pscomppars
     WHERE UPPER(hostname) = UPPER('${safeName}')
        OR UPPER(hostname) LIKE UPPER('${safeName}%')
+       OR UPPER(REPLACE(hostname, ' ', '')) = UPPER('${compactName}')
   `.trim();
 
-  const params = new URLSearchParams({
-    query: adql,
-    format: 'json',
-  });
-
-  const response = await axios.get(`${ASTRONOMY_ENDPOINTS.NASA_EXOPLANET_TAP}?${params.toString()}`, {
-    timeout: 12000,
-  });
+  let response;
+  if (isBrowserProduction()) {
+    const proxyParams = new URLSearchParams({ source: 'nasa', query: adql });
+    response = await axios.get(`${ASTRONOMY_ENDPOINTS.VERCEL_PROXY}?${proxyParams.toString()}`, {
+      timeout: 12000,
+    });
+  } else {
+    const params = new URLSearchParams({
+      query: adql,
+      format: 'json',
+    });
+    response = await axios.get(`${ASTRONOMY_ENDPOINTS.NASA_EXOPLANET_TAP}?${params.toString()}`, {
+      timeout: 12000,
+    });
+  }
 
   const rows: any[] = response.data;
   if (!Array.isArray(rows) || rows.length === 0) return null;
@@ -209,7 +389,6 @@ export async function queryNasaExoplanetArchive(starName: string): Promise<StarR
       ? Number((Math.abs(row.sy_disterr1) * CONSTANTS.pcToLy).toFixed(2))
       : undefined;
 
-  // NASA pscomppars reports st_lum as log10(L / L_sun)
   const luminositySolar =
     typeof row.st_lum === 'number' ? Number(Math.pow(10, row.st_lum).toPrecision(4)) : undefined;
 
@@ -258,13 +437,15 @@ export async function queryNasaExoplanetArchive(starName: string): Promise<StarR
 }
 
 /**
- * Queries both NASA Exoplanet Archive TAP and SIMBAD TAP in parallel, merging complementary
+ * Queries NASA Exoplanet Archive TAP and SIMBAD/Sesame in parallel, merging complementary
  * astrophysical measurements when both return a match.
  */
 export async function searchLiveAstroAPIs(starName: string): Promise<StarRecord | null> {
+  const normalized = normalizeAstroQuery(starName);
+
   const [nasaRes, simbadRes] = await Promise.allSettled([
-    queryNasaExoplanetArchive(starName),
-    querySimbadTAP(starName),
+    queryNasaExoplanetArchive(normalized),
+    querySimbadTAP(normalized),
   ]);
 
   const nasaStar = nasaRes.status === 'fulfilled' ? nasaRes.value : null;
@@ -279,7 +460,7 @@ export async function searchLiveAstroAPIs(starName: string): Promise<StarRecord 
       radialVelocityKmS: simbadStar.radialVelocityKmS,
       radialVelocityErrKmS: simbadStar.radialVelocityErrKmS,
       colorBV: simbadStar.colorBV,
-      source: 'NASA Exoplanet Archive + SIMBAD TAP',
+      source: 'NASA Exoplanet Archive + SIMBAD',
       references: [...nasaStar.references, ...simbadStar.references],
     };
   }

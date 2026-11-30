@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|sw\\.js|favicon\\.svg|og-cover\\.svg|assets/).*)",
+      "source": "/((?!api/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|sw\\.js|favicon\\.svg|og-cover\\.svg|og-cover\\.png|assets/).*)",
       "destination": "/"
     }
   ],
@@ -17,6 +17,13 @@
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
         { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
+    },
+    {
+      "source": "/og-cover.png",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400" },
+        { "key": "Content-Type", "value": "image/png" }
       ]
     },
     {
