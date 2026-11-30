@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T08:07:02.931Z",
+  "generatedAt": "2026-11-30T09:49:43.994Z",
   "nodeVersion": "v22.14.0",
   "solarTeffK": 5772,
   "blackbodyBench": [
@@ -166,11 +166,11 @@
     }
   ],
   "timingsMs": {
-    "synthesize_1200px_R1800": 1.883,
-    "normalizeContinuum_1200px": 0.349,
-    "fitBlackbody_1200px": 64.326,
-    "measureAllLines_1200px": 0.204,
-    "parseFits1D_4096px": 0.542,
-    "parseFits1D_16384px": 2.625
+    "synthesize_1200px_R1800": 0.648,
+    "normalizeContinuum_1200px": 0.127,
+    "fitBlackbody_1200px": 34.407,
+    "measureAllLines_1200px": 0.068,
+    "parseFits1D_4096px": 0.234,
+    "parseFits1D_16384px": 1.181
   }
 }
