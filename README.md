@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/OscarPab/STAR-DATA/actions/workflows/ci.yml/badge.svg)](https://github.com/OscarPab/STAR-DATA/actions/workflows/ci.yml)
 [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD_3--Clause-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24679593.svg)](https://doi.org/10.5281/zenodo.24679593)
 
 **StarSpectra** is an open-source computational stellar spectroscopy platform and modular TypeScript astrophysics library deployed at **[star-data.vercel.app](https://star-data.vercel.app/)**.
 
@@ -110,7 +111,9 @@ If you use StarSpectra in academic work, please cite it using the metadata in [C
   author  = {Morales Z{\'u}{\~n}iga, Oscar Pablo},
   title   = {{StarSpectra: Open-Source Computational Stellar Spectroscopy and Astrophysical Parameter Analysis}},
   year    = {2026},
-  version = {2.1.0},
+  version = {2.2.0},
+  publisher = {Zenodo},
+  doi     = {10.5281/zenodo.24679593},
   url     = {https://github.com/OscarPab/STAR-DATA},
   license = {BSD-3-Clause}
 }
