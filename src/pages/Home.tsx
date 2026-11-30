@@ -4,11 +4,11 @@ import AboutDatabase from '../components/AboutDatabase/AboutDatabase';
 import StarSearch from '../components/StarSearch/StarSearch';
 import InfoSection from '../components/InfoSection/InfoSection';
 import HowItWorks from '../components/HowItWorks/HowItWorks';
-import { StarData } from '../types';
+import { StarRecord } from '../types';
 
 interface HomeProps {
-  starData: StarData | null;
-  onSearch: (starName: string) => Promise<void>;
+  starData: StarRecord | null;
+  onSearch: (starName: string, forceLive?: boolean) => Promise<boolean>;
   loading: boolean;
   error: string | null;
 }
@@ -17,7 +17,7 @@ const Home: React.FC<HomeProps> = ({ starData, onSearch, loading, error }) => {
   return (
     <>
       <Hero />
-      <StarSearch 
+      <StarSearch
         starData={starData}
         onSearch={onSearch}
         loading={loading}
@@ -25,7 +25,7 @@ const Home: React.FC<HomeProps> = ({ starData, onSearch, loading, error }) => {
       />
       <InfoSection />
       <HowItWorks />
-      <AboutDatabase /> {/* Reemplaza HypatiaInfo por AboutDatabase */}
+      <AboutDatabase />
     </>
   );
 };

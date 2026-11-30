@@ -1,32 +1,38 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Star, Database, BookOpen, Search } from 'lucide-react';
 import './Header.css';
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const navItems = [
     { name: 'Inicio', path: '/', icon: <Star size={18} /> },
-    { name: 'Explorar', path: '#search', icon: <Search size={18} /> },
-    { name: 'Catálogo', path: '/database', icon: <Database size={18} /> },
-    { name: 'Base de Datos', path: '#database-info', icon: <BookOpen size={18} /> },
+    { name: 'Analizador', path: '/#search', icon: <Search size={18} /> },
+    { name: 'Catálogo & H-R', path: '/database', icon: <Database size={18} /> },
+    { name: 'Fuentes & APIs', path: '/#database-info', icon: <BookOpen size={18} /> },
     { name: 'Acerca de', path: '/about', icon: <BookOpen size={18} /> },
   ];
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => {
+    if (path.includes('#')) return false;
+    return location.pathname === path;
+  };
 
-  const handleNavClick = (path: string, e?: React.MouseEvent) => {
-    if (e) e.preventDefault();
-    
-    if (path.startsWith('#')) {
-      const element = document.querySelector(path);
+  const handleAnchorNav = (path: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    const hash = path.slice(path.indexOf('#'));
+    setIsMenuOpen(false);
+    if (location.pathname === '/') {
+      const element = document.querySelector(hash);
       if (element) {
         element.scrollIntoView({ behavior: 'smooth' });
       }
+    } else {
+      navigate(path);
     }
-    setIsMenuOpen(false);
   };
 
   return (
@@ -39,12 +45,12 @@ const Header: React.FC = () => {
             </div>
             <div className="logo-text">
               <span className="logo-title">StarSpectra</span>
-              <span className="logo-subtitle">Base de Datos Astronómica</span>
+              <span className="logo-subtitle">Espectroscopía Estelar Computacional</span>
             </div>
           </Link>
 
-          <button 
-            className="menu-toggle" 
+          <button
+            className="menu-toggle"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label="Toggle menu"
           >
@@ -54,17 +60,18 @@ const Header: React.FC = () => {
           <ul className={`nav-links ${isMenuOpen ? 'active' : ''}`}>
             {navItems.map((item) => (
               <li key={item.name}>
-                {item.path.startsWith('#') ? (
+                {item.path.includes('#') ? (
                   <button
-                    onClick={(e) => handleNavClick(item.path, e)}
-                    className={`nav-link ${isActive(item.path) ? 'active' : ''}`}
+                    type="button"
+                    onClick={(e) => handleAnchorNav(item.path, e)}
+                    className="nav-link"
                   >
                     <span className="nav-icon">{item.icon}</span>
                     {item.name}
                   </button>
                 ) : (
-                  <Link 
-                    to={item.path} 
+                  <Link
+                    to={item.path}
                     className={`nav-link ${isActive(item.path) ? 'active' : ''}`}
                     onClick={() => setIsMenuOpen(false)}
                   >

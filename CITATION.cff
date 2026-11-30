@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+title: "StarSpectra: Open-Source Computational Stellar Spectroscopy and Astrophysical Parameter Analysis"
+message: "If you use StarSpectra in research, teaching, or derivative software, please cite it using these metadata."
+type: software
+authors:
+  - given-names: Oscar
+    family-names: Pablo
+    alias: OscarPab
+    orcid: "https://orcid.org/0009-0006-0860-2809"
+repository-code: "https://github.com/OscarPab/STAR-DATA"
+url: "https://star-data.vercel.app/"
+abstract: >-
+  StarSpectra is a browser-native, TypeScript-based computational stellar spectroscopy
+  platform and reusable astrophysical library. It enables Planck blackbody continuum
+  fitting with uncertainty estimation, relativistic Doppler radial velocity measurement,
+  equivalent width (EW) integration against NIST atomic transitions, 1D CSV/FITS
+  spectrum ingestion, Hertzsprung-Russell diagram visualization, and live Virtual
+  Observatory TAP queries to the NASA Exoplanet Archive and SIMBAD (CDS).
+keywords:
+  - astrophysics
+  - stellar spectroscopy
+  - blackbody fitting
+  - radial velocity
+  - equivalent width
+  - FITS
+  - Virtual Observatory
+  - TypeScript
+license: BSD-3-Clause
+version: "2.0.0"
+date-released: "2026-11-29"
