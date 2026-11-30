@@ -38,7 +38,8 @@
 \title{StarSpectra: A Browser-Native TypeScript Platform and Reusable Physics Core for 1D Optical Stellar Spectroscopy and Virtual Observatory Interoperability}
 
 \author[buap,uveg]{Oscar Pablo Morales Z\'u\~niga\corref{cor1}}
-\ead{https://orcid.org/0009-0006-0860-2809}
+%% Reemplaza la linea siguiente con tu correo institucional (BUAP o UVEG) antes de enviar a Elsevier:
+%% \ead{tu.correo@alumno.buap.mx}
 \cortext[cor1]{Corresponding author. ORCID: 0009-0006-0860-2809. Code: \url{https://github.com/OscarPab/STAR-DATA}}
 
 \affiliation[buap]{organization={Benem\'erita Universidad Aut\'onoma de Puebla (BUAP)},
@@ -50,15 +51,15 @@
             country={Mexico}}
 
 \begin{abstract}
-We present \textbf{StarSpectra} (v2.1), an open-source, browser-native computational stellar spectroscopy platform, Progressive Web App (PWA), and decoupled TypeScript physics library deployed at \url{https://star-data.vercel.app/}. Its strictly typed core (\texttt{src/physics/}) implements SI~2019 / IAU~2015 Resolution~B3 constants, weighted least-squares Planck continuum fitting with curvature-based $\sigma_{T_{\mathrm{eff}}}$ uncertainties, pseudo-Voigt spectral synthesis, sub-pixel parabolic line centroiding against NIST Atomic Spectra Database transitions and M-type TiO bands, MAD-filtered relativistic Doppler radial velocity estimation, trapezoidal equivalent width ($EW$) integration with Cayrel uncertainties, client-side binary 1D FITS (\texttt{BITPIX=-32/-64}) and CSV/TSV ingestion, and Stefan--Boltzmann parameter derivation with Gaussian error propagation. Benchmarks yield $<0.28\%$ mean $T_{\mathrm{eff}}$ recovery error at $\mathrm{SNR}=100$ ($3{,}200\text{--}25{,}000\,\mathrm{K}$), Doppler residuals within $\pm 3.51\,\mathrm{km\,s^{-1}}$ at $R=3500$, $<1\%$ photometric radius agreement for Solar, A-, and F-type benchmark stars, and sub-60\,ms execution times ($0.47\,\mathrm{ms}$ for 4,096-pixel 1D FITS decoding). Combined with live HTTPS/CORS TAP clients for SIMBAD and the NASA Exoplanet Archive, StarSpectra offers reproducible, zero-installation 1D spectral diagnostics for exploratory research and university astrophysics instruction.
+We present \textbf{StarSpectra} (v2.2.0), an open-source, browser-native computational stellar spectroscopy platform, Progressive Web App (PWA), and decoupled TypeScript physics library deployed at \url{https://star-data.vercel.app/}. Its strictly typed core (\texttt{src/physics/}) implements SI~2019 / IAU~2015 Resolution~B3 constants, weighted least-squares Planck continuum fitting with curvature-based $\sigma_{T_{\mathrm{eff}}}$ uncertainties, pseudo-Voigt spectral synthesis, sub-pixel parabolic line centroiding against NIST Atomic Spectra Database transitions and M-type TiO bands, MAD-filtered relativistic Doppler radial velocity estimation, trapezoidal equivalent width ($EW$) integration with Cayrel uncertainties, client-side binary 1D FITS (\texttt{BITPIX=-32/-64}) and CSV/TSV ingestion, and Stefan--Boltzmann parameter derivation with Gaussian error propagation. Quantitative benchmarks yield $<0.28\%$ mean $T_{\mathrm{eff}}$ recovery error at $\mathrm{SNR}=100$ ($3{,}200\text{--}25{,}000\,\mathrm{K}$), Doppler residuals within $\pm 3.51\,\mathrm{km\,s^{-1}}$ at $R=3500$, $<1\%$ photometric radius agreement for Solar, A-, and F-type benchmark stars, and sub-60\,ms execution times ($0.47\,\mathrm{ms}$ for 4,096-pixel 1D FITS decoding). A case study on five flux-calibrated Hubble Space Telescope (HST/STIS CALSPEC) spectra confirms optical color-temperature behavior, Balmer equivalent widths, and radial velocity recovery (including $-307.7\,\mathrm{km\,s^{-1}}$ for the halo subdwarf BD+17$^\circ$4708). Combined with live HTTPS/CORS TAP clients for SIMBAD and the NASA Exoplanet Archive, StarSpectra offers reproducible, zero-installation 1D spectral diagnostics for exploratory research and university astrophysics instruction.
 \end{abstract}
 
 \begin{highlights}
 \item Browser-native TypeScript engine and offline PWA for 1D optical spectroscopy.
 \item Weighted Planck fitting achieves $<0.28\%$ mean $T_{\mathrm{eff}}$ error at SNR=100.
-\item MAD-filtered relativistic Doppler recovery stays within $\pm 3.5\,\mathrm{km\,s^{-1}}$ at $R=3500$.
+\item MAD-filtered relativistic Doppler recovery stays within $\pm 3.5\,\mathrm{km\,s^{-1}}$.
 \item Client-side 1D FITS (\texttt{BITPIX=-32/-64}) decoding in $0.47\,\mathrm{ms}$ (4,096 px).
-\item Live HTTPS/CORS ADQL queries to SIMBAD TAP and NASA Exoplanet Archive TAP.
+\item Validated on five real HST/STIS CALSPEC spectra and live SIMBAD/NASA TAP.
 \end{highlights}
 
 \begin{keyword}
