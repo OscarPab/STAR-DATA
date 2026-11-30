@@ -139,7 +139,7 @@ const Footer: React.FC = () => {
           <div className="footer-bottom">
             <div className="copyright">
               <p>
-                © {currentYear} Oscar Pablo (OscarPab) — StarSpectra. Distribuido bajo licencia{' '}
+                © {currentYear} Oscar Pablo Morales Zúñiga (BUAP / UVEG) — StarSpectra. Distribuido bajo licencia{' '}
                 <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" style={{ color: '#38bdf8' }}>
                   BSD-3-Clause
                 </a>

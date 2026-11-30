@@ -1,0 +1,118 @@
+\documentclass[11pt,twocolumn]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{natbib}
+\usepackage{microtype}
+
+\geometry{margin=2.1cm}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={StarSpectra: Plataforma Web Nativa de Espectroscopia Estelar Computacional},
+  pdfauthor={Oscar Pablo Morales Zuniga}
+}
+
+\title{\textbf{StarSpectra: Plataforma Web Nativa de Espectroscop\'ia Estelar Computacional y An\'alisis de Par\'ametros Astrof\'isicos}}
+
+\author{
+  Oscar Pablo Morales Z\'u\~niga$^{1,2,*}$ \\
+  \small $^{1}$Benem\'erita Universidad Aut\'onoma de Puebla (BUAP), Puebla, M\'exico \\
+  \small $^{2}$Universidad Virtual del Estado de Guanajuato (UVEG), Guanajuato, M\'exico \\
+  \small $^{*}$ORCID: \href{https://orcid.org/0009-0006-0860-2809}{0009-0006-0860-2809} \quad | \quad
+  C\'odigo: \href{https://github.com/OscarPab/STAR-DATA}{github.com/OscarPab/STAR-DATA}
+}
+
+\date{29 de noviembre de 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Presentamos \textbf{StarSpectra}, una plataforma cient\'ifica de c\'odigo abierto, Aplicaci\'on Web Progresiva (PWA) y biblioteca modular en TypeScript para el an\'alisis computacional de espectros estelares \'opticos 1D, desplegada en \url{https://star-data.vercel.app/}. Estructurada sobre un motor f\'isico desacoplado y probado autom\'aticamente (\texttt{src/physics/}), StarSpectra permite cargar espectros reales en formato CSV, TSV, ASCII o FITS 1D binario (IEEE), ajustar curvas de cuerpo negro de Planck por m\'inimos cuadrados ponderados con estimaci\'on de incertidumbre ($\sigma_{T_{\mathrm{eff}}}$), medir anchos equivalentes ($EW \pm \sigma_{EW}$) y velocidades radiales Doppler relativistas ($v_r$) con rechazo robusto de valores at\'ipicos (MAD) frente a transiciones del NIST, visualizar poblaciones estelares en un diagrama interactivo de Hertzsprung--Russell (H--R) y consultar en tiempo real los servicios TAP del Observatorio Virtual de SIMBAD (CDS) y del NASA Exoplanet Archive. Distribuida bajo licencia BSD-3-Clause, StarSpectra tiende un puente entre los pipelines complejos en Python y los visores educativos est\'aticos, apoyando tanto la exploraci\'on astrof\'isica como la docencia universitaria sin barreras de instalaci\'on.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} espectroscop\'ia estelar, cuerpo negro de Planck, velocidad radial, ancho equivalente, FITS, Observatorio Virtual, ense\~nanza de la astrof\'isica, software de c\'odigo abierto.
+
+\section{Introducci\'on y Declaraci\'on de Necesidad}
+
+La espectroscop\'ia estelar cuantitativa es un pilar de la astrof\'isica observacional moderna, pues permite determinar temperaturas efectivas ($T_{\mathrm{eff}}$), velocidades radiales ($v_r$), metalicidades ($[\mathrm{Fe/H}]$), gravedades superficiales ($\log g$) y estados evolutivos a partir de la luz estelar. Ecosistemas consolidados en Python como \texttt{Astropy} \citep{Astropy2022}, \texttt{specutils} \citep{Earl2024}, \texttt{iSpec} \citep{BlancoCuaresma2014} y \texttt{PyAstronomy} \citep{Czesla2019} ofrecen capacidades extensas para reducci\'on masiva y s\'intesis atmosf\'erica; sin embargo, exigen configurar entornos locales de Python, dependencias compiladas y experiencia previa en programaci\'on.
+
+En contraste, la mayor\'ia de las aplicaciones web de astronom\'ia se limitan a tablas est\'aticas sin ajuste espectral en cliente, sin propagaci\'on de incertidumbres ni soporte para archivos FITS/CSV propios. \textbf{StarSpectra} resuelve esta brecha combinando un n\'ucleo f\'isico en TypeScript estricto con una PWA instalable con modo sin conexi\'on, gu\'ia did\'actica integrada y conectividad directa con servicios TAP.
+
+\section{Estado del Arte}
+
+Mientras \texttt{Astropy} y \texttt{specutils} son el est\'andar en flujos de trabajo program\'aticos en Python, \texttt{iSpec} se enfoca en ajuste sint\'etico de alta resoluci\'on y \texttt{VOSA} \citep{Bayo2008} realiza ajustes de distribuciones espectrales de energ\'ia (SED) en servidores remotos, StarSpectra los complementa ofreciendo una biblioteca reutilizable en TypeScript y un laboratorio visual inmediato en el navegador orientado a ajuste \'optico de continuo, velocimetr\'ia Doppler, integraci\'on de anchos equivalentes, relaciones de Stefan--Boltzmann e interoperabilidad VO/TAP.
+
+\section{M\'etodos F\'isicos y Arquitectura de Software}
+
+La arquitectura desacopla el motor de c\'alculo (\texttt{src/physics/}), los clientes TAP (\texttt{src/services/}) y la interfaz interactiva en React 18 (\texttt{src/components/}, \texttt{src/pages/}).
+
+\subsection{Constantes y Cat\'alogo de Referencia}
+Se adoptan las constantes exactas SI 2019 / CODATA 2018 y los valores solares nominales de la Resoluci\'on IAU 2015 B3 ($T_{\mathrm{eff},\odot} = 5772\,\mathrm{K}$, $M_{\mathrm{bol},\odot} = 4.74$, $\log g_\odot = 4.438$) \citep{Prsa2016}. El cat\'alogo local incluye 51 estrellas \'unicas de las clases MK O--M y enanas blancas (D), incluyendo el Sol, estrellas de calibraci\'on \textit{Gaia FGK Benchmark} \citep{Heiter2015} y sistemas con exoplanetas confirmados, todas con incertidumbres y referencias bibliogr\'aficas.
+
+\subsection{Ajuste de Cuerpo Negro de Planck y Ley de Wien}
+La radiancia espectral se modela mediante la ley de Planck:
+\begin{equation}
+  B_\lambda(\lambda, T) = \frac{2hc^2}{\lambda^5} \frac{1}{\exp\left(\frac{hc}{\lambda k_B T}\right) - 1}.
+\end{equation}
+La funci\'on \texttt{fitBlackbodyTemperature} ajusta $\alpha B_\lambda(\lambda, T_{\mathrm{eff}})$ proyectando anal\'iticamente el factor de escala $\alpha(T)$, explorando una malla logar\'itmica ($2{,}000\text{--}50{,}000\,\mathrm{K}$) y refinando por secci\'on \'aurea. La incertidumbre $\sigma_{T_{\mathrm{eff}}}$ se estima a partir de la curvatura local de $\chi^2(T)$, complementada con el pico de Wien ($\lambda_{\max}$) y el estimador fotom\'etrico $(B-V)$ de Ballesteros \citep{Ballesteros2012}.
+
+\subsection{Medici\'on de L\'ineas y Velocimetr\'ia Doppler Robusta}
+A partir de transiciones en aire y vac\'io del NIST \citep{Kramida2023} y bandas moleculares de TiO para estrellas M \citep{Gray2009}, \texttt{measureSpectralLine} determina el centroide sub-p\'ixel por interpolaci\'on parab\'olica en una ventana estrecha ($\pm 0.8\,\mathrm{nm}$) y calcula la velocidad radial Doppler relativista:
+\begin{equation}
+  v_r = c \frac{(1 + z)^2 - 1}{(1 + z)^2 + 1}, \qquad 1 + z = \frac{\lambda_{\mathrm{obs}}}{\lambda_0}.
+\end{equation}
+El ancho equivalente se integra mediante regla trapezoidal en $\pm 3\,\mathrm{FWHM}$,
+\begin{equation}
+  EW = \int \left(1 - \frac{F_\lambda}{F_c}\right)\,d\lambda,
+\end{equation}
+con estimaci\'on de error tipo Cayrel. La funci\'on \texttt{robustRadialVelocity} aplica rechazo de valores at\'ipicos por desviaci\'on absoluta mediana ($3 \times 1.4826\,\mathrm{MAD}$) para evitar sesgos por dobletes no resueltos.
+
+\subsection{Ingesta FITS/CSV y Consultas VO/TAP en Vivo}
+El usuario puede arrastrar y soltar espectros 1D tabulares (CSV/TSV/ASCII, con conversi\'on autom\'atica de \AA ngstr\"oms a nan\'ometros) o archivos binarios \textbf{FITS 1D} (\texttt{BITPIX = -32/-64}) decodificados directamente en memoria del navegador. Las relaciones astrof\'isicas (distancia por paralaje, $M_V$, correcci\'on bolom\'etrica $BC_V$ \citep{Torres2010}, radio/luminosidad por Stefan--Boltzmann y $\log g$) propagan incertidumbres gaussianas. Las consultas ADQL sobre HTTPS/CORS conectan en tiempo real con SIMBAD TAP \citep{Wenger2000} y NASA Exoplanet Archive TAP \citep{Akeson2013}.
+
+\section{Validaci\'on F\'isica y Control de Calidad}
+
+StarSpectra integra 14 pruebas unitarias y de validaci\'on f\'isica en \texttt{Vitest} (\texttt{tests/physics.test.ts}) ejecutadas autom\'aticamente en GitHub Actions CI junto con \texttt{tsc --noEmit} y \texttt{vite build}. La Tabla~\ref{tab:validacion} resume los benchmarks verificados.
+
+\begin{table}[h]
+\centering
+\caption{Benchmarks de validaci\'on f\'isica verificados en integraci\'on continua.}
+\label{tab:validacion}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Prueba de Referencia} & \textbf{Valor Esperado} & \textbf{Resultado StarSpectra} \\
+\midrule
+Pico de Wien solar & $502.04\,\mathrm{nm}$ & $502.04\,\mathrm{nm}$ \\
+Ajuste Planck ($3.5\text{--}22\,\mathrm{kK}$) & $T_{\mathrm{eff}}$ real & Error $< 0.5\%$, $R^2 > 0.999$ \\
+$\log g$ solar (IAU 2015) & $4.438\,\mathrm{dex}$ & $4.438\,\mathrm{dex}$ \\
+Distancia Sirius A ($\varpi$) & $8.60\,\mathrm{ly}$ & $8.60 \pm 0.04\,\mathrm{ly}$ \\
+Distancia Proxima ($\varpi$) & $4.2465\,\mathrm{ly}$ & $4.2465\,\mathrm{ly}$ \\
+Velocidad Doppler ($v_r$) & $-110.5\,\mathrm{km/s}$ & Error $< 8\,\mathrm{km/s}$ \\
+$v_r$ solar (filtro MAD) & $0.0\,\mathrm{km/s}$ & $|v_r| < 25\,\mathrm{km/s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusiones y Disponibilidad}
+
+StarSpectra ofrece un entorno validado, accesible y reproducible en el navegador para la espectroscop\'ia estelar 1D y la ense\~nanza de la astrof\'isica. El c\'odigo fuente est\'a disponible bajo licencia BSD-3-Clause en \url{https://github.com/OscarPab/STAR-DATA}.
+
+\section*{Agradecimientos}
+Este trabajo utiliza datos y est\'andares p\'ublicos de SIMBAD (CDS, Estrasburgo), el NASA Exoplanet Archive (Caltech/IPAC), la misi\'on Gaia (ESA) y el NIST Atomic Spectra Database.
+
+\bibliographystyle{plainnat}
+\bibliography{paper}
+
+\end{document}

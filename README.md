@@ -101,16 +101,16 @@ StarSpectra integrates and cites public astronomical standards and archives:
 
 ## License & Citation
 
-StarSpectra is released under the **BSD-3-Clause License** (see [LICENSE](LICENSE)). You are free to use, modify, and redistribute this software provided that the copyright notice and attribution to **Oscar Pablo (`OscarPab`)** are preserved.
+StarSpectra is released under the **BSD-3-Clause License** (see [LICENSE](LICENSE)). You are free to use, modify, and redistribute this software provided that the copyright notice and attribution to **Oscar Pablo Morales Zúñiga (`OscarPab`, BUAP / UVEG)** are preserved.
 
 If you use StarSpectra in academic work, please cite it using the metadata in [CITATION.cff](CITATION.cff):
 
 ```bibtex
-@software{Pablo_StarSpectra_2026,
-  author  = {Pablo, Oscar},
+@software{MoralesZuniga_StarSpectra_2026,
+  author  = {Morales Z{\'u}{\~n}iga, Oscar Pablo},
   title   = {{StarSpectra: Open-Source Computational Stellar Spectroscopy and Astrophysical Parameter Analysis}},
   year    = {2026},
-  version = {2.0.0},
+  version = {2.1.0},
   url     = {https://github.com/OscarPab/STAR-DATA},
   license = {BSD-3-Clause}
 }

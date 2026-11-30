@@ -3,10 +3,11 @@ title: "StarSpectra: Open-Source Computational Stellar Spectroscopy and Astrophy
 message: "If you use StarSpectra in research, teaching, or derivative software, please cite it using these metadata."
 type: software
 authors:
-  - given-names: Oscar
-    family-names: Pablo
+  - given-names: Oscar Pablo
+    family-names: Morales Zúñiga
     alias: OscarPab
     orcid: "https://orcid.org/0009-0006-0860-2809"
+    affiliation: "Benemérita Universidad Autónoma de Puebla (BUAP); Universidad Virtual del Estado de Guanajuato (UVEG)"
 repository-code: "https://github.com/OscarPab/STAR-DATA"
 url: "https://star-data.vercel.app/"
 abstract: >-

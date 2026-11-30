@@ -1,0 +1,118 @@
+\documentclass[11pt,twocolumn]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{natbib}
+\usepackage{microtype}
+
+\geometry{margin=2.1cm}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={StarSpectra: A Browser-Native Computational Stellar Spectroscopy Platform},
+  pdfauthor={Oscar Pablo Morales Zuniga}
+}
+
+\title{\textbf{StarSpectra: A Browser-Native Computational Stellar Spectroscopy and Astrophysical Parameter Analysis Platform}}
+
+\author{
+  Oscar Pablo Morales Z\'u\~niga$^{1,2,*}$ \\
+  \small $^{1}$Benem\'erita Universidad Aut\'onoma de Puebla (BUAP), Puebla, Mexico \\
+  \small $^{2}$Universidad Virtual del Estado de Guanajuato (UVEG), Guanajuato, Mexico \\
+  \small $^{*}$ORCID: \href{https://orcid.org/0009-0006-0860-2809}{0009-0006-0860-2809} \quad | \quad
+  Code: \href{https://github.com/OscarPab/STAR-DATA}{github.com/OscarPab/STAR-DATA}
+}
+
+\date{November 29, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We present \textbf{StarSpectra}, an open-source, browser-native computational stellar spectroscopy platform, Progressive Web App (PWA), and modular TypeScript astrophysics library deployed at \url{https://star-data.vercel.app/}. Structured around a decoupled, unit-tested physics engine (\texttt{src/physics/}), StarSpectra enables users to ingest 1D optical stellar spectra in CSV, TSV, ASCII, or binary IEEE FITS format, perform weighted least-squares Planck blackbody continuum fitting with curvature-based uncertainty estimation ($\sigma_{T_{\mathrm{eff}}}$), measure absorption-line equivalent widths ($EW \pm \sigma_{EW}$) and relativistic Doppler radial velocities ($v_r$) with median absolute deviation (MAD) outlier rejection against curated NIST Atomic Spectra Database transitions, explore stellar populations on an interactive Hertzsprung--Russell (H--R) diagram, and query live Virtual Observatory Table Access Protocol (TAP) services from SIMBAD (CDS) and the NASA Exoplanet Archive. Distributed under the BSD-3-Clause license, StarSpectra bridges the gap between heavyweight Python spectroscopic pipelines and static educational viewers, supporting both exploratory astrophysical analysis and accessible undergraduate instruction without installation barriers.
+\end{abstract}
+
+\noindent\textbf{Keywords:} stellar spectroscopy, blackbody fitting, radial velocity, equivalent width, FITS, Virtual Observatory, astrophysics education, open-source software.
+
+\section{Introduction and Statement of Need}
+
+Quantitative stellar spectroscopy is fundamental to observational astrophysics, enabling the inference of effective temperatures ($T_{\mathrm{eff}}$), radial velocities ($v_r$), chemical compositions ($[\mathrm{Fe/H}]$), surface gravities ($\log g$), and evolutionary states directly from starlight. Mature Python ecosystems such as \texttt{Astropy} \citep{Astropy2022}, \texttt{specutils} \citep{Earl2024}, \texttt{iSpec} \citep{BlancoCuaresma2014}, and \texttt{PyAstronomy} \citep{Czesla2019} provide comprehensive capabilities for large-scale data reduction and radiative-transfer atmospheric synthesis. However, they require local Python environments, compiled numerical dependencies, and scripting proficiency that often hinder rapid exploratory inspection and classroom adoption.
+
+Conversely, existing web-based stellar catalogs typically act as static lookup tables without client-side spectral fitting, uncertainty propagation, FITS ingestion, or quantitative line measurements. \textbf{StarSpectra} addresses this gap by combining a strictly typed, unit-tested TypeScript physics core with an installable offline-capable PWA and live Virtual Observatory (VO/TAP) connectivity.
+
+\section{State of the Field}
+
+In the astronomical software landscape, \texttt{Astropy} \citep{Astropy2022} and \texttt{specutils} \citep{Earl2024} remain the standard for scripted Python spectral pipelines, \texttt{iSpec} \citep{BlancoCuaresma2014} targets high-resolution synthetic spectral fitting, and \texttt{VOSA} \citep{Bayo2008} provides server-side spectral energy distribution (SED) fitting. StarSpectra does not replace full radiative-transfer atmosphere codes; rather, it complements them as a zero-installation, client-side TypeScript library and visual laboratory focused on 1D optical continuum fitting, line velocimetry, equivalent width integration, Stefan--Boltzmann parameter derivation, and direct TAP archive interoperability.
+
+\section{Physical Methods and Software Architecture}
+
+StarSpectra separates its scientific engine (\texttt{src/physics/}) from its Virtual Observatory service clients (\texttt{src/services/}) and React 18 interface (\texttt{src/components/}, \texttt{src/pages/}).
+
+\subsection{Constants and Curated Benchmark Catalog}
+Physical constants adhere to SI 2019 / CODATA 2018 exact definitions and IAU 2015 Resolution B3 nominal solar values ($T_{\mathrm{eff},\odot} = 5772\,\mathrm{K}$, $M_{\mathrm{bol},\odot} = 4.74$, $\log g_\odot = 4.438$) \citep{Prsa2016}. The local catalog contains 51 unique reference stars spanning MK classes O through M plus white dwarfs (D)---including the Sun, Gaia FGK Benchmark Stars \citep{Heiter2015}, and notable exoplanet hosts---each storing numeric parameters, uncertainties, and peer-reviewed references.
+
+\subsection{Planck Continuum Fitting and Wien Law}
+The spectral radiance is evaluated via Planck's law:
+\begin{equation}
+  B_\lambda(\lambda, T) = \frac{2hc^2}{\lambda^5} \frac{1}{\exp\left(\frac{hc}{\lambda k_B T}\right) - 1}.
+\end{equation}
+\texttt{fitBlackbodyTemperature} fits $\alpha B_\lambda(\lambda, T_{\mathrm{eff}})$ to the observed pseudo-continuum by analytically projecting the optimal scale factor $\alpha(T)$ at each trial temperature, bracketing the minimum on a logarithmic grid ($2{,}000\text{--}50{,}000\,\mathrm{K}$), and refining $T_{\mathrm{eff}}$ via golden-section search. The formal uncertainty $\sigma_{T_{\mathrm{eff}}}$ is derived from the local curvature of $\chi^2(T)$ scaled by $\sqrt{\max(1, \chi^2_{\mathrm{red}})}$. Wien's peak wavelength $\lambda_{\max} = b / T_{\mathrm{eff}}$ and Ballesteros's photometric $(B-V)$ estimator \citep{Ballesteros2012} are computed alongside the fit.
+
+\subsection{Line Measurements and Robust Doppler Velocimetry}
+Using curated air and vacuum wavelengths from the NIST Atomic Spectra Database \citep{Kramida2023} and optical TiO molecular bands for cool M-type photospheres \citep{Gray2009}, \texttt{measureSpectralLine} locates the absorption core within a blend-resistant window ($\pm 0.8\,\mathrm{nm}$), applies parabolic sub-pixel interpolation to obtain $\lambda_{\mathrm{obs}}$, and computes the relativistic Doppler radial velocity:
+\begin{equation}
+  v_r = c \frac{(1 + z)^2 - 1}{(1 + z)^2 + 1}, \qquad 1 + z = \frac{\lambda_{\mathrm{obs}}}{\lambda_0}.
+\end{equation}
+Equivalent widths are integrated via the trapezoidal rule over $\pm 3\,\mathrm{FWHM}$ around $\lambda_{\mathrm{obs}}$,
+\begin{equation}
+  EW = \int \left(1 - \frac{F_\lambda}{F_c}\right)\,d\lambda,
+\end{equation}
+with Cayrel-style uncertainty estimation $\sigma_{EW} \approx 1.5\sqrt{\mathrm{FWHM}\,\Delta\lambda}/\mathrm{SNR}$. To prevent unresolved doublets (e.g., Na~I~D$_1$/D$_2$ or Mg~I~$b$) from biasing global velocities, \texttt{robustRadialVelocity} rejects outliers beyond $3 \times (1.4826\,\mathrm{MAD})$ before computing the inverse-variance weighted mean.
+
+\subsection{1D FITS/CSV Ingestion and Live VO/TAP Queries}
+Users can drag and drop 1D tabular spectra (CSV/TSV/ASCII, with automatic \AA ngstr\"om-to-nanometer detection) or standard binary IEEE \texttt{BITPIX = -32/-64} 1D FITS files parsed directly in browser memory via \texttt{DataView}. Astrophysical parameters (distance from parallax, $M_V$, Torres bolometric correction $BC_V$ \citep{Torres2010}, Stefan--Boltzmann $L$ and $R$, and $\log g$) are derived with Gaussian error propagation. Live HTTPS/CORS ADQL clients query SIMBAD TAP \citep{Wenger2000} and the NASA Exoplanet Archive TAP \citep{Akeson2013}.
+
+\section{Validation and Quality Control}
+
+StarSpectra includes an automated \texttt{Vitest} suite (\texttt{tests/physics.test.ts}, 14 tests) executed on every commit via GitHub Actions CI alongside strict TypeScript checking (\texttt{tsc --noEmit}) and production Vite builds. Table~\ref{tab:validation} summarizes key physical benchmark checks.
+
+\begin{table}[h]
+\centering
+\caption{Representative physical validation benchmarks verified in automated CI.}
+\label{tab:validation}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Benchmark Test} & \textbf{Reference} & \textbf{StarSpectra Result} \\
+\midrule
+Solar $\lambda_{\max}$ (Wien) & $502.04\,\mathrm{nm}$ & $502.04\,\mathrm{nm}$ \\
+Planck fit ($3.5\text{--}22\,\mathrm{kK}$) & True $T_{\mathrm{eff}}$ & Error $< 0.5\%$, $R^2 > 0.999$ \\
+Solar $\log g$ (IAU 2015) & $4.438\,\mathrm{dex}$ & $4.438\,\mathrm{dex}$ \\
+Sirius A distance ($\varpi$) & $8.60\,\mathrm{ly}$ & $8.60 \pm 0.04\,\mathrm{ly}$ \\
+Proxima distance ($\varpi$) & $4.2465\,\mathrm{ly}$ & $4.2465\,\mathrm{ly}$ \\
+Doppler recovery ($v_r$) & $-110.5\,\mathrm{km/s}$ & Within $< 8\,\mathrm{km/s}$ \\
+Solar $v_r$ (MAD filter) & $0.0\,\mathrm{km/s}$ & $|v_r| < 25\,\mathrm{km/s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusions and Availability}
+
+StarSpectra provides a validated, accessible, and reproducible browser-native environment for 1D optical stellar spectroscopy and astrophysics education. Its decoupled TypeScript core, drag-and-drop CSV/FITS ingestion, live NASA/SIMBAD TAP queries, interactive H--R diagram, and PWA offline support lower the barrier to quantitative spectral analysis. Source code is openly available under the BSD-3-Clause license at \url{https://github.com/OscarPab/STAR-DATA}.
+
+\section*{Acknowledgements}
+This research makes use of the SIMBAD database (CDS, Strasbourg), the NASA Exoplanet Archive (Caltech/IPAC), the ESA Gaia mission, and the NIST Atomic Spectra Database.
+
+\bibliographystyle{plainnat}
+\bibliography{paper}
+
+\end{document}
