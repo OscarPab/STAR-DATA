@@ -1,0 +1,5 @@
+- Browser-native TypeScript engine and offline PWA for 1D optical spectroscopy.
+- Weighted Planck fitting achieves < 0.28% mean T_eff error at SNR=100.
+- MAD-filtered relativistic Doppler recovery stays within +/-3.5 km/s.
+- Client-side 1D FITS (BITPIX=-32/-64) decoding in 0.47 ms (4,096 px).
+- Validated on five real HST/STIS CALSPEC spectra and live SIMBAD/NASA TAP.

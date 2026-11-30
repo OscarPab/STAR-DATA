@@ -1,0 +1,18 @@
+Dear Editors of Astronomy and Computing,
+
+Please consider our manuscript titled "StarSpectra: A Browser-Native TypeScript Platform and Reusable Physics Core for 1D Optical Stellar Spectroscopy and Virtual Observatory Interoperability" for publication as a research article in Astronomy and Computing.
+
+While Python ecosystems such as Astropy, specutils, and iSpec remain the standard for scripted survey pipelines and radiative-transfer modeling, quick-look 1D optical spectral diagnostics and university astrophysics laboratories often face local installation barriers. StarSpectra (v2.2.0) addresses this need through a decoupled, strictly typed TypeScript physics engine and an offline-capable Progressive Web App (PWA) deployed at https://star-data.vercel.app/.
+
+The manuscript details our implementation of weighted least-squares Planck continuum fitting with curvature-based uncertainties, MAD-filtered relativistic Doppler velocimetry against NIST transitions and TiO bands, trapezoidal equivalent width integration, client-side binary 1D FITS (BITPIX=-32/-64) decoding, and live HTTPS/CORS TAP interoperability with SIMBAD and the NASA Exoplanet Archive. We provide reproducible accuracy and latency benchmarks as well as a case study on five flux-calibrated Hubble Space Telescope (HST/STIS CALSPEC) spectra. All source code, automated tests, and benchmark datasets are openly available under the BSD-3-Clause license and permanently archived on Zenodo (DOI: 10.5281/zenodo.24679593).
+
+This manuscript is original, has not been published elsewhere, and is not under consideration by any other journal. The author declares no competing financial interests.
+
+Thank you for your time and consideration.
+
+Sincerely,
+Oscar Pablo Morales Zúñiga
+Benemérita Universidad Autónoma de Puebla (BUAP)
+Universidad Virtual del Estado de Guanajuato (UVEG)
+Email: mz202374625@alm.buap.mx
+ORCID: 0009-0006-0860-2809

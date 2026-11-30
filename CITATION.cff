@@ -5,6 +5,7 @@ type: software
 authors:
   - given-names: Oscar Pablo
     family-names: Morales Zúñiga
+    email: mz202374625@alm.buap.mx
     alias: OscarPab
     orcid: "https://orcid.org/0009-0006-0860-2809"
     affiliation: "Benemérita Universidad Autónoma de Puebla (BUAP); Universidad Virtual del Estado de Guanajuato (UVEG)"
