@@ -1,4 +1,4 @@
-const CACHE_NAME = 'starspectra-pwa-v2.1';
+const CACHE_NAME = 'starspectra-pwa-v2.2.1';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -35,13 +35,16 @@ self.addEventListener('fetch', (event) => {
   // Always fetch live external astronomy APIs directly from network
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: network-first with offline fallback to cached shell
+  // Navigation requests (including subpages like /database, /about):
+  // Always bypass HTTP cache to avoid stale index.html pointing to deleted JS/CSS hashes
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(new Request('/index.html', { cache: 'no-store' }))
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+          }
           return response;
         })
         .catch(() => caches.match('/index.html'))
@@ -49,20 +52,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets: stale-while-revalidate
+  // Same-origin static assets: network-first so deployments never leave blank pages
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(request)
+      .then((response) => {
+        const contentType = response.headers.get('content-type') || '';
+        const isAssetPath = url.pathname.startsWith('/assets/');
+        // Never cache an HTML fallback under a JS/CSS asset URL
+        if (response && response.status === 200 && !(isAssetPath && contentType.includes('text/html'))) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });
