@@ -211,7 +211,8 @@ export function measureSpectralLine(
   wavelengthsNm: number[],
   fluxes: number[],
   line: AtomicLine,
-  searchWindowNm = 3.5
+  searchWindowNm = 3.5,
+  centroidWindowNm = 0.8
 ): LineMeasurement | null {
   const indices: number[] = [];
   for (let i = 0; i < wavelengthsNm.length; i++) {
@@ -239,19 +240,20 @@ export function measureSpectralLine(
   const sigmaFlux = Math.sqrt(wingVar);
   const snr = sigmaFlux > 0 ? Math.min(500, continuum / sigmaFlux) : 200;
 
-  // Find absorption minimum inside central 60% of window
-  const innerStart = Math.floor(indices.length * 0.2);
-  const innerEnd = Math.ceil(indices.length * 0.8);
-  let minIdx = indices[innerStart];
-  let minFlux = fluxes[minIdx];
-
-  for (let k = innerStart; k < innerEnd; k++) {
-    const idx = indices[k];
+  // Find the absorption minimum only within a narrow centroid window around the rest
+  // wavelength (default ±1.2 nm ≈ ±550 km/s at Hα). This prevents neighbouring deep lines
+  // (e.g. Ca II H/K, Na I D1/D2, Mg I b1/b2) from biasing the measured radial velocity.
+  const centroidHalfWidth = Math.min(centroidWindowNm, searchWindowNm);
+  let minIdx = -1;
+  let minFlux = Infinity;
+  for (const idx of indices) {
+    if (Math.abs(wavelengthsNm[idx] - line.wavelengthNm) > centroidHalfWidth) continue;
     if (fluxes[idx] < minFlux) {
       minFlux = fluxes[idx];
       minIdx = idx;
     }
   }
+  if (minIdx < 0) return null;
 
   const depth = Math.max(0, 1 - minFlux / continuum);
   if (depth < 0.03) return null;
@@ -268,16 +270,6 @@ export function measureSpectralLine(
       const localStep = 0.5 * (wavelengthsNm[minIdx + 1] - wavelengthsNm[minIdx - 1]);
       observedWavelengthNm = wavelengthsNm[minIdx] + Math.max(-0.5, Math.min(0.5, offset)) * localStep;
     }
-  }
-
-  // Equivalent Width via trapezoidal integration over absorption core (where F < continuum)
-  let ew = 0;
-  for (let k = 0; k < indices.length - 1; k++) {
-    const i1 = indices[k];
-    const i2 = indices[k + 1];
-    const d1 = Math.max(0, 1 - fluxes[i1] / continuum);
-    const d2 = Math.max(0, 1 - fluxes[i2] / continuum);
-    ew += 0.5 * (d1 + d2) * (wavelengthsNm[i2] - wavelengthsNm[i1]);
   }
 
   // Estimate FWHM from half-depth crossings
@@ -300,6 +292,24 @@ export function measureSpectralLine(
     wavelengthsNm[minIdx + 1] ? wavelengthsNm[minIdx + 1] - wavelengthsNm[minIdx] : 0.1,
     rightW - leftW
   );
+
+  // Equivalent Width via trapezoidal integration, restricted to ±3 FWHM around the observed
+  // centre so that blended neighbours inside the wider search window are excluded.
+  const integrationHalfWidth = Math.min(searchWindowNm, Math.max(0.6, 3 * fwhmNm));
+  let ew = 0;
+  for (let k = 0; k < indices.length - 1; k++) {
+    const i1 = indices[k];
+    const i2 = indices[k + 1];
+    if (
+      Math.abs(wavelengthsNm[i1] - observedWavelengthNm) > integrationHalfWidth ||
+      Math.abs(wavelengthsNm[i2] - observedWavelengthNm) > integrationHalfWidth
+    ) {
+      continue;
+    }
+    const d1 = Math.max(0, 1 - fluxes[i1] / continuum);
+    const d2 = Math.max(0, 1 - fluxes[i2] / continuum);
+    ew += 0.5 * (d1 + d2) * (wavelengthsNm[i2] - wavelengthsNm[i1]);
+  }
 
   // Cayrel (1988) approximate EW uncertainty: sigma_EW ~ 1.5 * sqrt(FWHM * delta_lambda) / SNR
   const avgStep =
@@ -325,6 +335,56 @@ export function measureSpectralLine(
     depth,
     continuum,
     snr,
+  };
+}
+
+/**
+ * Robust combined radial velocity from several line measurements.
+ * Uses the median and rejects outliers beyond 3 × (1.4826 · MAD), which removes lines
+ * biased by unresolved blends, then returns the inverse-variance weighted mean of survivors.
+ */
+export function robustRadialVelocity(
+  measurements: LineMeasurement[]
+): { rv: number; err: number; count: number; rejected: number } | null {
+  const valid = measurements.filter(
+    (m) =>
+      m.line.symbol !== 'TiO' &&
+      m.line.ion !== 'CH' &&
+      Number.isFinite(m.radialVelocityKmS) &&
+      m.radialVelocityErrKmS > 0
+  );
+  if (valid.length === 0) return null;
+
+  const sorted = valid.map((m) => m.radialVelocityKmS).sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)];
+  const deviations = sorted.map((v) => Math.abs(v - median)).sort((a, b) => a - b);
+  const mad = deviations[Math.floor(deviations.length / 2)];
+  const threshold = Math.max(15, 3 * 1.4826 * mad);
+
+  const kept = valid.filter((m) => Math.abs(m.radialVelocityKmS - median) <= threshold);
+  const pool = kept.length > 0 ? kept : valid;
+
+  let sumW = 0;
+  let sumWV = 0;
+  for (const m of pool) {
+    const w = 1 / (m.radialVelocityErrKmS * m.radialVelocityErrKmS);
+    sumW += w;
+    sumWV += w * m.radialVelocityKmS;
+  }
+
+  const meanRV = sumWV / sumW;
+  // Combine formal error with the scatter of the retained lines (more honest for real data)
+  const scatter =
+    pool.length > 1
+      ? Math.sqrt(pool.reduce((acc, m) => acc + (m.radialVelocityKmS - meanRV) ** 2, 0) / (pool.length - 1)) /
+        Math.sqrt(pool.length)
+      : 0;
+
+  return {
+    rv: meanRV,
+    err: Math.max(Math.sqrt(1 / sumW), scatter),
+    count: pool.length,
+    rejected: valid.length - pool.length,
   };
 }
 

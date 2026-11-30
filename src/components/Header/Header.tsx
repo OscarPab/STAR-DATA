@@ -1,18 +1,43 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Star, Database, BookOpen, Search } from 'lucide-react';
+import { Menu, X, Star, Database, BookOpen, Search, Download, HelpCircle } from 'lucide-react';
 import './Header.css';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstallPWA = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+    setIsMenuOpen(false);
+  };
 
   const navItems = [
     { name: 'Inicio', path: '/', icon: <Star size={18} /> },
     { name: 'Analizador', path: '/#search', icon: <Search size={18} /> },
+    { name: 'Guía', path: '/#guia-didactica', icon: <HelpCircle size={18} /> },
     { name: 'Catálogo & H-R', path: '/database', icon: <Database size={18} /> },
-    { name: 'Fuentes & APIs', path: '/#database-info', icon: <BookOpen size={18} /> },
     { name: 'Acerca de', path: '/about', icon: <BookOpen size={18} /> },
   ];
 
@@ -45,14 +70,15 @@ const Header: React.FC = () => {
             </div>
             <div className="logo-text">
               <span className="logo-title">StarSpectra</span>
-              <span className="logo-subtitle">Espectroscopía Estelar Computacional</span>
+              <span className="logo-subtitle">Espectroscopía Estelar • PWA</span>
             </div>
           </Link>
 
           <button
+            type="button"
             className="menu-toggle"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
+            aria-label="Abrir menú de navegación"
           >
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -81,6 +107,25 @@ const Header: React.FC = () => {
                 )}
               </li>
             ))}
+
+            {installPrompt && (
+              <li>
+                <button
+                  type="button"
+                  onClick={handleInstallPWA}
+                  className="nav-link"
+                  style={{
+                    background: 'linear-gradient(135deg, #6366f1, #a855f7)',
+                    color: '#ffffff',
+                    borderRadius: '999px',
+                    padding: '0.45rem 0.95rem',
+                  }}
+                >
+                  <span className="nav-icon"><Download size={16} /></span>
+                  Instalar App
+                </button>
+              </li>
+            )}
           </ul>
         </nav>
       </div>

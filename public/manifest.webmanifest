@@ -1,0 +1,41 @@
+{
+  "name": "StarSpectra — Análisis Espectral de Estrellas",
+  "short_name": "StarSpectra",
+  "description": "Plataforma científica y educativa de espectroscopía estelar: ajuste de cuerpo negro de Planck, efecto Doppler, líneas NIST, diagrama H-R, importación CSV/FITS y consultas en vivo a NASA y SIMBAD.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#040615",
+  "theme_color": "#040615",
+  "lang": "es",
+  "categories": ["education", "science", "utilities"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Analizador Espectral",
+      "short_name": "Analizador",
+      "description": "Analiza el espectro de estrellas o sube un archivo CSV/FITS",
+      "url": "/#search"
+    },
+    {
+      "name": "Catálogo y Diagrama H-R",
+      "short_name": "Catálogo H-R",
+      "description": "Explora las 51 estrellas verificadas en el diagrama Hertzsprung-Russell",
+      "url": "/database"
+    },
+    {
+      "name": "Guía para Principiantes",
+      "short_name": "Guía",
+      "description": "Aprende qué es cada parámetro astrofísico en 2 minutos",
+      "url": "/#guia-didactica"
+    }
+  ]
+}

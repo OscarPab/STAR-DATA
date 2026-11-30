@@ -13,6 +13,7 @@ export {
   normalizeContinuum,
   dopplerRadialVelocityKmS,
   measureSpectralLine,
+  robustRadialVelocity,
   parseTabularSpectrum,
   parseFits1DSpectrum,
 } from './spectroscopy';

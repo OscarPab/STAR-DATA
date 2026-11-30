@@ -9,10 +9,12 @@ import {
   normalizeContinuum,
   parseFits1DSpectrum,
   parseTabularSpectrum,
+  robustRadialVelocity,
   synthesizeStellarSpectrum,
 } from '../../physics';
 import { exportSpectrumToCSV, exportStarReportJSON } from '../../utils/exportData';
 import { deriveStellarParameters } from '../../physics/stellarParams';
+import InfoTooltip from '../InfoTooltip/InfoTooltip';
 import './SpectrumAnalyzer.css';
 
 interface SpectrumAnalyzerProps {
@@ -92,24 +94,10 @@ const SpectrumAnalyzer: React.FC<SpectrumAnalyzerProps> = ({ star }) => {
     return results.sort((a, b) => b.equivalentWidthNm - a.equivalentWidthNm);
   }, [activeSpectrum.wavelengthsNm, normalizedFluxes, candidateLines]);
 
-  const meanMeasuredRV = useMemo(() => {
-    const valid = lineMeasurements.filter(
-      (m) => m.line.symbol !== 'TiO' && Number.isFinite(m.radialVelocityKmS) && m.radialVelocityErrKmS > 0
-    );
-    if (valid.length === 0) return null;
-    let sumW = 0;
-    let sumWV = 0;
-    for (const m of valid) {
-      const w = 1 / (m.radialVelocityErrKmS * m.radialVelocityErrKmS);
-      sumW += w;
-      sumWV += w * m.radialVelocityKmS;
-    }
-    return {
-      rv: sumWV / sumW,
-      err: Math.sqrt(1 / sumW),
-      count: valid.length,
-    };
-  }, [lineMeasurements]);
+  const meanMeasuredRV = useMemo(
+    () => robustRadialVelocity(lineMeasurements),
+    [lineMeasurements]
+  );
 
   const displayedFluxes = normalizedView ? normalizedFluxes : activeSpectrum.fluxes;
   const maxY = useMemo(() => {
@@ -297,22 +285,46 @@ const SpectrumAnalyzer: React.FC<SpectrumAnalyzerProps> = ({ star }) => {
       {blackbodyFit && (
         <div className="fit-metrics-grid">
           <div className="fit-metric">
-            <span>T_eff (Ajuste Planck)</span>
+            <span>
+              T_eff (Ajuste Planck)
+              <InfoTooltip
+                title="Ajuste de Cuerpo Negro"
+                explanation="Temperatura efectiva calculada ajustando la curva teórica de Planck al continuo del espectro actual."
+              />
+            </span>
             <strong>
               {Math.round(blackbodyFit.temperatureK).toLocaleString()} ±{' '}
               {Math.round(blackbodyFit.temperatureErrK).toLocaleString()} K
             </strong>
           </div>
           <div className="fit-metric">
-            <span>Pico de Wien (λ_max)</span>
+            <span>
+              Pico de Wien (λ_max)
+              <InfoTooltip
+                title="Ley de Wien"
+                explanation="Longitud de onda donde la estrella emite su máxima intensidad de luz. A menor λ_max, más caliente y azulada es la estrella."
+              />
+            </span>
             <strong>{blackbodyFit.wienPeakNm.toFixed(1)} nm</strong>
           </div>
           <div className="fit-metric">
-            <span>Bondad de ajuste (R²)</span>
+            <span>
+              Bondad de ajuste (R²)
+              <InfoTooltip
+                title="Coeficiente R²"
+                explanation="Mide qué tan bien coincide el modelo de cuerpo negro con el continuo observado (1.0000 = ajuste perfecto)."
+              />
+            </span>
             <strong>{blackbodyFit.rSquared.toFixed(4)}</strong>
           </div>
           <div className="fit-metric">
-            <span>v_r medida (Doppler)</span>
+            <span>
+              v_r medida (Doppler)
+              <InfoTooltip
+                title="Velocidad Radial Medida"
+                explanation="Velocidad deducida midiendo el desplazamiento de las líneas de absorción respecto a sus longitudes de onda de laboratorio (NIST)."
+              />
+            </span>
             <strong>
               {meanMeasuredRV
                 ? `${meanMeasuredRV.rv >= 0 ? '+' : ''}${meanMeasuredRV.rv.toFixed(1)} ± ${meanMeasuredRV.err.toFixed(1)} km/s`
@@ -379,24 +391,38 @@ const SpectrumAnalyzer: React.FC<SpectrumAnalyzerProps> = ({ star }) => {
             opacity={0.75}
           />
 
-          {/* Atomic line vertical markers */}
-          {lineMeasurements.slice(0, 8).map((m) => {
-            const x = xScale(m.observedWavelengthNm);
-            return (
-              <g key={`${m.line.name}-${m.restWavelengthNm}`}>
-                <line
-                  x1={x}
-                  y1={pad.top}
-                  x2={x}
-                  y2={height - pad.bottom}
-                  className="line-marker"
-                />
-                <text x={x} y={pad.top - 6} textAnchor="middle" className="line-marker-label">
-                  {m.line.name}
-                </text>
-              </g>
-            );
-          })}
+          {/* Atomic line vertical markers (staggered to avoid overlapping labels) */}
+          {(() => {
+            const sortedMarkers = [...lineMeasurements]
+              .slice(0, 8)
+              .sort((a, b) => a.observedWavelengthNm - b.observedWavelengthNm);
+            let lastLabelX = -100;
+            let row = 0;
+            return sortedMarkers.map((m) => {
+              const x = xScale(m.observedWavelengthNm);
+              if (x - lastLabelX < 54) {
+                row = row === 0 ? 1 : 0;
+              } else {
+                row = 0;
+              }
+              lastLabelX = x;
+              const labelY = row === 0 ? pad.top - 8 : pad.top + 11;
+              return (
+                <g key={`${m.line.name}-${m.restWavelengthNm}`}>
+                  <line
+                    x1={x}
+                    y1={pad.top}
+                    x2={x}
+                    y2={height - pad.bottom}
+                    className="line-marker"
+                  />
+                  <text x={x} y={labelY} textAnchor="middle" className="line-marker-label">
+                    {m.line.name}
+                  </text>
+                </g>
+              );
+            });
+          })()}
 
           {/* Blackbody continuum fit curve */}
           {!normalizedView && showBlackbody && blackbodyFit && (

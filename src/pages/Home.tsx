@@ -1,9 +1,10 @@
 import React from 'react';
 import Hero from '../components/Hero/Hero';
-import AboutDatabase from '../components/AboutDatabase/AboutDatabase';
 import StarSearch from '../components/StarSearch/StarSearch';
+import DidacticGuide from '../components/DidacticGuide/DidacticGuide';
 import InfoSection from '../components/InfoSection/InfoSection';
 import HowItWorks from '../components/HowItWorks/HowItWorks';
+import AboutDatabase from '../components/AboutDatabase/AboutDatabase';
 import { StarRecord } from '../types';
 
 interface HomeProps {
@@ -23,6 +24,7 @@ const Home: React.FC<HomeProps> = ({ starData, onSearch, loading, error }) => {
         loading={loading}
         error={error}
       />
+      <DidacticGuide />
       <InfoSection />
       <HowItWorks />
       <AboutDatabase />

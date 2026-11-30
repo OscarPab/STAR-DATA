@@ -2,11 +2,118 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>StarSpectra - Análisis Espectral de Estrellas</title>
-    <meta name="description" content="Analiza la composición química de estrellas usando espectroscopía y APIs de la NASA">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <title>StarSpectra — Análisis Espectral de Estrellas, Cuerpo Negro y Catálogo NASA/SIMBAD</title>
+    <meta
+      name="description"
+      content="Plataforma científica y educativa (PWA) para analizar espectros estelares en CSV/FITS, ajustar curvas de cuerpo negro de Planck, medir velocidad radial Doppler, explorar el diagrama H-R y consultar NASA Exoplanet Archive y SIMBAD en vivo."
+    />
+    <meta
+      name="keywords"
+      content="espectroscopía estelar, análisis espectral, estrellas, cuerpo negro Planck, ley de Wien, efecto Doppler, diagrama Hertzsprung-Russell, NASA Exoplanet Archive, SIMBAD, NIST, astronomía educativa, astrofísica computacional, FITS, StarSpectra"
+    />
+    <meta name="author" content="Oscar Pablo (OscarPab)" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://star-data.vercel.app/" />
+
+    <!-- PWA & Mobile App Metadata -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <meta name="theme-color" content="#040615" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="StarSpectra" />
+
+    <!-- Open Graph (Facebook, WhatsApp, LinkedIn) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content="StarSpectra" />
+    <meta property="og:url" content="https://star-data.vercel.app/" />
+    <meta property="og:title" content="StarSpectra — Análisis Espectral de Estrellas y Catálogo Astrofísico" />
+    <meta
+      property="og:description"
+      content="Explora 51 estrellas verificadas (incluyendo el Sol), sube espectros reales CSV/FITS, ajusta curvas de Planck y consulta NASA y SIMBAD en tiempo real."
+    />
+    <meta property="og:image" content="https://star-data.vercel.app/og-cover.svg" />
+    <meta property="og:image:alt" content="StarSpectra — Plataforma galáctica de análisis espectral de estrellas" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="StarSpectra — Análisis Espectral de Estrellas" />
+    <meta
+      name="twitter:description"
+      content="Analizador espectral interactivo (Planck, Doppler, NIST, FITS/CSV), diagrama H-R y consultas en vivo a NASA y SIMBAD."
+    />
+    <meta name="twitter:image" content="https://star-data.vercel.app/og-cover.svg" />
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data (JSON-LD) for Search Engines & AI Crawlers -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "StarSpectra",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web, Android, iOS, Windows, macOS, Linux (PWA)",
+            "softwareVersion": "2.1.0",
+            "url": "https://star-data.vercel.app/",
+            "codeRepository": "https://github.com/OscarPab/STAR-DATA",
+            "license": "https://opensource.org/licenses/BSD-3-Clause",
+            "inLanguage": "es",
+            "isAccessibleForFree": true,
+            "author": {
+              "@type": "Person",
+              "name": "Oscar Pablo",
+              "identifier": "https://orcid.org/0009-0006-0860-2809"
+            },
+            "description": "Plataforma web científica de código abierto para espectroscopía estelar computacional, ajuste de cuerpo negro de Planck, medición Doppler, importación CSV/FITS y consultas TAP a NASA y SIMBAD."
+          },
+          {
+            "@type": "Dataset",
+            "name": "Catálogo Astrofísico Curado StarSpectra",
+            "description": "Conjunto de 51 estrellas de referencia verificadas (clases O, B, A, F, G, K, M y enanas blancas D, incluyendo el Sol IAU 2015) con parámetros físicos, incertidumbres y referencias bibliográficas.",
+            "url": "https://star-data.vercel.app/database",
+            "license": "https://opensource.org/licenses/BSD-3-Clause",
+            "creator": {
+              "@type": "Person",
+              "name": "Oscar Pablo",
+              "identifier": "https://orcid.org/0009-0006-0860-2809"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "¿Qué es el análisis espectral de una estrella?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Es el estudio de la luz de una estrella descompuesta en colores (longitudes de onda). La forma global revela su temperatura efectiva (ley de Planck y Wien) y las líneas oscuras de absorción identifican los elementos químicos presentes en su atmósfera."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Qué archivos de espectro admite StarSpectra?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "StarSpectra admite archivos tabulares CSV, TSV, TXT y DAT (con detección automática de Ångströms o nanómetros), así como archivos astronómicos estándar FITS 1D (IEEE float32 y float64)."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

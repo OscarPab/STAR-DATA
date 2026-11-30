@@ -18,6 +18,7 @@ import {
   parseTabularSpectrum,
   planckRadianceNm,
   radiusFromStefanBoltzmann,
+  robustRadialVelocity,
   surfaceGravityLogG,
   synthesizeStellarSpectrum,
   wienPeakWavelengthNm,
@@ -92,6 +93,25 @@ describe('Spectroscopy, Doppler Shift, EW & Parsers', () => {
     expect(measured).not.toBeNull();
     expect(measured!.equivalentWidthNm).toBeGreaterThan(0.05);
     expect(Math.abs(measured!.radialVelocityKmS - trueRV)).toBeLessThan(8.0);
+  });
+
+  it('does not bias radial velocity with blended doublets (Sun at v_r = 0 km/s)', () => {
+    const spec = synthesizeStellarSpectrum(5772, { points: 900, resolutionR: 1800, radialVelocityKmS: 0 });
+    const { normalizedFluxes } = normalizeContinuum(spec.wavelengthsNm, spec.fluxes, 16);
+    const lines = getActiveLinesForTemperature(5772, 380, 720).filter((l) => l.symbol !== 'TiO');
+    const measurements = lines
+      .map((l) => measureSpectralLine(spec.wavelengthsNm, normalizedFluxes, l, 3.8))
+      .filter((m): m is NonNullable<typeof m> => m !== null);
+    const rvs = measurements.map((m) => m.radialVelocityKmS);
+
+    expect(rvs.length).toBeGreaterThan(4);
+    const median = [...rvs].sort((a, b) => a - b)[Math.floor(rvs.length / 2)];
+    expect(Math.abs(median)).toBeLessThan(25);
+
+    // The robust combined estimate must reject blended outliers and stay near zero
+    const combined = robustRadialVelocity(measurements);
+    expect(combined).not.toBeNull();
+    expect(Math.abs(combined!.rv)).toBeLessThan(25);
   });
 
   it('computes relativistic Doppler radial velocity accurately', () => {

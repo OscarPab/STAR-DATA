@@ -5,22 +5,71 @@
 }
 
 :root {
-  --space-dark: #0B0D21;
-  --space-blue: #1A1F3C;
-  --space-purple: #2D1B69;
-  --neon-blue: #00D4FF;
-  --neon-purple: #9D4EDD;
-  --star-yellow: #FFD700;
-  --text-light: #E0E0E0;
-  --text-gray: #B0B0B0;
+  --space-dark: #040615;
+  --space-deep: #090d26;
+  --space-blue: #141b3d;
+  --space-purple: #2b155e;
+  --nebula-violet: #8b5cf6;
+  --nebula-magenta: #e879f9;
+  --neon-blue: #22d3ee;
+  --neon-purple: #a855f7;
+  --star-yellow: #fbbf24;
+  --text-light: #f1f5f9;
+  --text-gray: #94a3b8;
+  --glass-bg: rgba(12, 17, 42, 0.72);
+  --glass-border: rgba(168, 85, 247, 0.28);
+  --glass-border-hover: rgba(34, 211, 238, 0.55);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--space-dark);
 }
 
 body {
-  background: linear-gradient(135deg, var(--space-dark) 0%, #1a1a2e 100%);
+  background-color: var(--space-dark);
+  background-image:
+    radial-gradient(ellipse 80% 55% at 12% 8%, rgba(139, 92, 246, 0.24), transparent 62%),
+    radial-gradient(ellipse 65% 50% at 88% 18%, rgba(34, 211, 238, 0.16), transparent 58%),
+    radial-gradient(ellipse 70% 60% at 75% 82%, rgba(232, 121, 249, 0.15), transparent 62%),
+    radial-gradient(ellipse 60% 45% at 20% 88%, rgba(59, 130, 246, 0.16), transparent 60%),
+    linear-gradient(160deg, #040615 0%, #090c24 45%, #120b2e 100%);
+  background-attachment: fixed;
   color: var(--text-light);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
   line-height: 1.6;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Subtle static starfield texture across the entire app */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 15%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(1px 1px at 22% 42%, rgba(196, 181, 253, 0.75), transparent),
+    radial-gradient(2px 2px at 36% 12%, rgba(103, 232, 249, 0.8), transparent),
+    radial-gradient(1px 1px at 51% 28%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 67% 19%, rgba(253, 224, 71, 0.75), transparent),
+    radial-gradient(1px 1px at 82% 35%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(2px 2px at 91% 11%, rgba(240, 171, 252, 0.8), transparent),
+    radial-gradient(1px 1px at 14% 76%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 44% 68%, rgba(103, 232, 249, 0.65), transparent),
+    radial-gradient(1px 1px at 73% 79%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 88% 86%, rgba(253, 224, 71, 0.65), transparent);
+  background-size: 420px 420px;
+  opacity: 0.55;
+}
+
+#root,
+.App {
+  position: relative;
+  z-index: 1;
 }
 
 h1, h2, h3, h4 {
@@ -36,18 +85,38 @@ h1, h2, h3, h4 {
 
 .section-title {
   font-size: 2.5rem;
-  background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+  background: linear-gradient(95deg, #38bdf8 0%, #c084fc 52%, #f472b6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
   text-align: center;
 }
 
-/* Responsive */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--neon-blue);
+  outline-offset: 2px;
+}
+
+/* Custom cosmic scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #06091d;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #6366f1, #a855f7);
+  border-radius: 999px;
+}
+
 @media (max-width: 768px) {
   .section-title {
-    font-size: 2rem;
+    font-size: 1.95rem;
   }
   .container {
     padding: 0 15px;

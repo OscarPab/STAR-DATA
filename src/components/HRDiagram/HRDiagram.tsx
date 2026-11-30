@@ -26,9 +26,9 @@ const HRDiagram: React.FC<HRDiagramProps> = ({ stars, selectedStarId, onSelectSt
     (s) => s.teffK > 0 && typeof s.luminositySolar === 'number' && s.luminositySolar > 0
   );
 
-  const width = 760;
-  const height = 340;
-  const pad = { top: 24, right: 26, bottom: 44, left: 66 };
+  const width = 780;
+  const height = 350;
+  const pad = { top: 24, right: 26, bottom: 46, left: 78 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -141,13 +141,13 @@ const HRDiagram: React.FC<HRDiagramProps> = ({ stars, selectedStarId, onSelectSt
           Temperatura Efectiva T_eff (K) — Escala logarítmica invertida
         </text>
         <text
-          x={16}
+          x={20}
           y={pad.top + plotH / 2}
           textAnchor="middle"
-          transform={`rotate(-90 16 ${pad.top + plotH / 2})`}
+          transform={`rotate(-90 20 ${pad.top + plotH / 2})`}
           className="hr-axis-title"
         >
-          Luminosidad Bolométrica (L / L☉)
+          Luminosidad (L / L☉)
         </text>
       </svg>
     </div>
