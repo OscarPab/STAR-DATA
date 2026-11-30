@@ -195,10 +195,16 @@ const StarSearch: React.FC<StarSearchProps> = ({ starData, onSearch, loading, er
               <Database size={14} />
               <span>Catálogo local ({stats.total}) + APIs NASA &amp; SIMBAD</span>
             </div>
-            <a href="#guia-didactica" className="hub-help-link">
-              <HelpCircle size={15} />
-              <span>¿Nuevo aquí? Guía rápida en 2 min</span>
-            </a>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <a href="#subir-espectro" className="hub-help-link" style={{ borderColor: 'rgba(34, 211, 238, 0.45)', color: '#67e8f9' }}>
+                <Download size={14} style={{ transform: 'rotate(180deg)' }} />
+                <span>Subir mi archivo (CSV / FITS)</span>
+              </a>
+              <a href="#guia-didactica" className="hub-help-link">
+                <HelpCircle size={15} />
+                <span>¿Nuevo aquí? Guía rápida</span>
+              </a>
+            </div>
           </div>
 
           <form onSubmit={(e) => handleSubmit(e, false)} className="galactic-search-form">

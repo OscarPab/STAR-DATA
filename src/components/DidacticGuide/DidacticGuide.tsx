@@ -197,6 +197,25 @@ const DidacticGuide: React.FC = () => {
                 <p>
                   Con los botones <strong>CSV Espectro</strong> y <strong>Reporte JSON</strong> puedes guardar el espectro, el ajuste de temperatura, las líneas medidas y sus incertidumbres para reportes o artículos científicos.
                 </p>
+                <a
+                  href="#subir-espectro"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                    marginTop: '0.75rem',
+                    padding: '0.45rem 0.9rem',
+                    borderRadius: '999px',
+                    background: 'linear-gradient(135deg, #6366f1, #06b6d4)',
+                    color: '#ffffff',
+                    textDecoration: 'none',
+                    fontSize: '0.84rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  <Upload size={14} />
+                  Ir a subir mi archivo ahora ↑
+                </a>
               </div>
             </div>
           )}

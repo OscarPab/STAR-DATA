@@ -30,6 +30,7 @@ const SpectrumAnalyzer: React.FC<SpectrumAnalyzerProps> = ({ star }) => {
     Math.round(star.radialVelocityKmS ?? 0)
   );
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Sync radial velocity slider when selected star changes
@@ -129,11 +130,8 @@ const SpectrumAnalyzer: React.FC<SpectrumAnalyzerProps> = ({ star }) => {
     return d;
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const processFile = async (file: File) => {
     setUploadError(null);
-
     try {
       const lower = file.name.toLowerCase();
       let parsed: Spectrum;
@@ -150,6 +148,32 @@ const SpectrumAnalyzer: React.FC<SpectrumAnalyzerProps> = ({ star }) => {
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) await processFile(file);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) await processFile(file);
+  };
+
+  const handleDownloadSampleCSV = () => {
+    const sample = synthesizeStellarSpectrum(6100, {
+      minWavelengthNm: 380,
+      maxWavelengthNm: 720,
+      points: 600,
+      resolutionR: 2200,
+      radialVelocityKmS: 45,
+      noiseLevel: 0.008,
+      seed: 101,
+      name: 'ejemplo-estrella-F8V',
+    });
+    exportSpectrumToCSV(sample);
   };
 
   const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
@@ -179,7 +203,7 @@ const SpectrumAnalyzer: React.FC<SpectrumAnalyzerProps> = ({ star }) => {
   const derived = useMemo(() => deriveStellarParameters(star), [star]);
 
   return (
-    <div className="spectrum-analyzer">
+    <div className="spectrum-analyzer" id="subir-espectro">
       <div className="analyzer-header">
         <div>
           <h4>
@@ -240,6 +264,43 @@ const SpectrumAnalyzer: React.FC<SpectrumAnalyzerProps> = ({ star }) => {
       </div>
 
       {uploadError && <div className="analyzer-error">{uploadError}</div>}
+
+      {/* Prominent Drag & Drop Upload Zone */}
+      <div
+        className={`upload-dropzone ${isDragging ? 'dragging' : ''}`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={handleDrop}
+        onClick={() => fileInputRef.current?.click()}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
+        }}
+        aria-label="Subir archivo de espectro en formato CSV, TSV, TXT o FITS 1D"
+      >
+        <div className="dropzone-left">
+          <div className="dropzone-icon"><Upload size={20} /></div>
+          <div>
+            <strong>¿Tienes tu propio espectro? Arrastra tu archivo aquí o haz clic para subirlo</strong>
+            <p>Admite <code>.csv</code>, <code>.tsv</code>, <code>.txt</code>, <code>.dat</code> (nm o Å) y <code>.fits</code> 1D — se procesa 100% en tu navegador.</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="tool-btn"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDownloadSampleCSV();
+          }}
+        >
+          <Download size={14} />
+          Descargar CSV de prueba
+        </button>
+      </div>
 
       {/* Controls */}
       <div className="analyzer-controls">
